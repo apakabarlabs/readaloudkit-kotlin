@@ -102,7 +102,8 @@ class NarrationTimelineTests {
     @TestFactory
     fun `settles line endings`(): List<DynamicTest> =
         Cases.tests(TimelineCases.all.settle, { it.name }) { case ->
-            val settled = NarrationTimeline.settledBetweenLines(case.marked, samples = case.samples, sampleRate = case.rate)
+            val settled =
+                NarrationTimeline.settledBetweenLines(case.marked, samples = case.samples, sampleRate = case.rate)
 
             assertTimings(case.timings, settled, case.name)
         }
@@ -111,8 +112,9 @@ class NarrationTimelineTests {
     fun `holds words open`(): List<DynamicTest> =
         Cases.tests(TimelineCases.all.hold, { it.name }) { case ->
             val held =
-                case.limit?.let { NarrationTimeline.heldToTheNextWord(case.marked, duration = case.duration, limit = it) }
-                    ?: NarrationTimeline.heldToTheNextWord(case.marked, duration = case.duration)
+                case.limit?.let {
+                    NarrationTimeline.heldToTheNextWord(case.marked, duration = case.duration, limit = it)
+                } ?: NarrationTimeline.heldToTheNextWord(case.marked, duration = case.duration)
 
             assertTimings(case.timings, held, case.name)
         }
@@ -124,7 +126,7 @@ class NarrationTimelineTests {
 
         val first = assertNotNull(estimated.firstOrNull())
         val last = assertNotNull(estimated.lastOrNull())
-        assertTrue(first.start >= NarrationTimeline.leadIn - 0.001)
+        assertTrue(first.start >= NarrationTimeline.LEAD_IN - 0.001)
         assertTrue(last.end <= duration + 0.001)
     }
 
@@ -158,7 +160,12 @@ class NarrationTimelineTests {
     @Test
     fun `a weighting that treats every word alike splits the time evenly`() {
         val estimated =
-            NarrationTimeline.estimate(passage, duration = duration, tokenizer = Cases.sonnetsTokenizer, weighting = EvenWeighting())
+            NarrationTimeline.estimate(
+                passage,
+                duration = duration,
+                tokenizer = Cases.sonnetsTokenizer,
+                weighting = EvenWeighting(),
+            )
         val first = assertNotNull(estimated.firstOrNull())
         val last = assertNotNull(estimated.lastOrNull())
 

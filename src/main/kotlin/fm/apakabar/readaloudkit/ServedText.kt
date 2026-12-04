@@ -1,20 +1,13 @@
 package fm.apakabar.readaloudkit
 
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
-
-/**
- * A served document that is not UTF-8 text, with or without a byte order mark.
- *
- * Every port refuses such a document with this error, before reading any JSON.
- */
-class NotUTF8 : Exception("the document is not UTF-8") {
-    override fun equals(other: Any?): Boolean = other is NotUTF8
-
-    override fun hashCode(): Int = NotUTF8::class.hashCode()
-}
 
 private val BYTE_ORDER_MARK = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
 private const val NUL_NO_JSON_TEXT_HOLDS: Byte = 0
@@ -42,8 +35,25 @@ internal fun utf8(data: ByteArray): String {
     return text
 }
 
+internal fun objectOf(
+    element: JsonElement,
+    name: String,
+): JsonObject = element as? JsonObject ?: throw SerializationException("$name is not an object")
+
+internal fun string(
+    element: JsonElement?,
+    name: String,
+): String? =
+    when {
+        element == null || element is JsonNull -> null
+        element is JsonPrimitive && element.isString -> element.content
+        else -> throw SerializationException("$name is not a string: $element")
+    }
+
 private fun refuseWhatJsonForbids(text: String) {
-    if (text.startsWith(DECODED_BYTE_ORDER_MARK)) throw SerializationException("a second byte order mark opens the document")
+    if (text.startsWith(DECODED_BYTE_ORDER_MARK)) {
+        throw SerializationException("a second byte order mark opens the document")
+    }
     var index = 0
     var inString = false
     while (index < text.length) {
@@ -65,12 +75,15 @@ private fun endOfEscape(
     text: String,
     index: Int,
 ): Int {
-    val unit = codeUnit(text, index) ?: return index + 2
-    if (unit.isLowSurrogate()) throw SerializationException("a lone low surrogate is escaped inside a string")
-    if (!unit.isHighSurrogate()) return index + ESCAPED_CODE_UNIT_LENGTH
-    val low = codeUnit(text, index + ESCAPED_CODE_UNIT_LENGTH)
-    if (low == null || !low.isLowSurrogate()) throw SerializationException("a lone high surrogate is escaped inside a string")
-    return index + 2 * ESCAPED_CODE_UNIT_LENGTH
+    val unit = codeUnit(text, index)
+    return when {
+        unit == null -> index + 2
+        unit.isLowSurrogate() -> throw SerializationException("a lone low surrogate is escaped inside a string")
+        !unit.isHighSurrogate() -> index + ESCAPED_CODE_UNIT_LENGTH
+        codeUnit(text, index + ESCAPED_CODE_UNIT_LENGTH)?.isLowSurrogate() != true ->
+            throw SerializationException("a lone high surrogate is escaped inside a string")
+        else -> index + 2 * ESCAPED_CODE_UNIT_LENGTH
+    }
 }
 
 private fun codeUnit(

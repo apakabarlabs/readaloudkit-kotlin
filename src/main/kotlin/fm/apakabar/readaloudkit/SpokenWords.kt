@@ -41,7 +41,7 @@ object SpokenWords {
         heard: List<String>,
         quirks: RecognizerQuirks,
         elisions: Elisions,
-        threshold: Double = SpokenLineTracker.closeSimilarityThreshold,
+        threshold: Double = SpokenLineTracker.CLOSE_SIMILARITY_THRESHOLD,
     ): Check {
         val matches =
             TranscriptAligner.pair(
@@ -49,7 +49,8 @@ object SpokenWords {
                 heard = heard,
                 threshold = threshold,
                 equivalent = { written, said, preceding ->
-                    quirks.allows(said, forWritten = written, after = preceding) || normalize(said) in elisions.fullForms(of = written)
+                    quirks.allows(said, forWritten = written, after = preceding) ||
+                        normalize(said) in elisions.fullForms(of = written)
                 },
             )
         val faithful = mutableSetOf<Int>()

@@ -38,17 +38,17 @@ internal class Characters(
     ): Boolean = text.substring(bounds[index], bounds[index + 1]).codePoints().allMatch { it in marks }
 
     private fun base(index: Int): Int {
-        val start = bounds[index]
-        val end = bounds[index + 1]
-        val first = text.codePointAt(start)
-        if (Character.charCount(first) == end - start) return first
-        var offset = start
-        while (offset < end) {
-            val codePoint = text.codePointAt(offset)
-            if (!isPrependedToWhatFollows(codePoint)) return codePoint
-            offset += Character.charCount(codePoint)
+        val cluster = text.substring(bounds[index], bounds[index + 1])
+        val first = cluster.codePointAt(0)
+        return if (Character.charCount(first) == cluster.length) {
+            first
+        } else {
+            cluster
+                .codePoints()
+                .filter { !isPrependedToWhatFollows(it) }
+                .findFirst()
+                .orElse(first)
         }
-        return first
     }
 
     private fun isPrependedToWhatFollows(codePoint: Int): Boolean {

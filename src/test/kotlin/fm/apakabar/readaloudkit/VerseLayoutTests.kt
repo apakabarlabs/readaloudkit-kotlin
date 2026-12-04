@@ -45,7 +45,8 @@ class VerseLayoutTests {
     private fun breakLine(
         words: List<Double>,
         width: Double,
-    ): List<Int> = VerseLayoutPlanner.breakLine(words = words, spaceWidth = space, width = width, indent = indent).starts
+    ): List<Int> =
+        VerseLayoutPlanner.breakLine(words = words, spaceWidth = space, width = width, indent = indent).starts
 
     @TestFactory
     fun `breaks where the case says`(): List<DynamicTest> =
@@ -61,7 +62,10 @@ class VerseLayoutTests {
     @TestFactory
     fun `measures runs with spaces`(): List<DynamicTest> =
         Cases.tests(LayoutCases.all.run, { it.name }) { case ->
-            assertEquals(case.width, VerseLayoutPlanner.run(case.words, from = case.from, to = case.to, spaceWidth = case.space))
+            assertEquals(
+                case.width,
+                VerseLayoutPlanner.run(case.words, from = case.from, to = case.to, spaceWidth = case.space),
+            )
         }
 
     @Test

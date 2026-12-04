@@ -2,7 +2,6 @@ package fm.apakabar.readaloudkit
 
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 
 /**
  * A narration alignment as the server publishes it: the alignment and the version it
@@ -34,13 +33,13 @@ data class PublishedAlignment(
          * @throws SerializationException when [data] is not such a document.
          */
         fun decode(data: ByteArray): PublishedAlignment {
-            val fields =
-                Json.parseToJsonElement(utf8(data)) as? JsonObject
-                    ?: throw SerializationException("a published alignment is not an object")
+            val fields = objectOf(Json.parseToJsonElement(utf8(data)), "a published alignment")
             val version =
-                NarrationAlignment.string(fields["version"], "version")
+                string(fields["version"], "version")
                     ?: throw SerializationException("the published alignment has no version")
-            val alignment = fields["alignment"] ?: throw SerializationException("the published alignment has no alignment")
+            val alignment =
+                fields["alignment"]
+                    ?: throw SerializationException("the published alignment has no alignment")
             return PublishedAlignment(version = version, alignment = NarrationAlignment.read(alignment))
         }
     }

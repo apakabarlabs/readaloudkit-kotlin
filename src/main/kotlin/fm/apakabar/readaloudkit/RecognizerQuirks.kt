@@ -5,9 +5,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Explicit spellings that one recognizer may return for particular written words.
@@ -68,7 +66,7 @@ class RecognizerQuirks(
         after: String? = null,
     ): Boolean {
         if (variants.isEmpty()) return false
-        val allowed = variants[normalize(forWritten)] ?: return false
+        val allowed = variants[normalize(forWritten)].orEmpty()
         val said = normalize(heard)
         val company = after?.let(::normalize)
         return allowed.any { it.heard == said && (it.after == null || it.after == company) }
@@ -109,42 +107,45 @@ class RecognizerQuirks(
             build: String,
         ): RecognizerQuirks {
             val table = objectOf(Json.parseToJsonElement(utf8(data)), "the hearing table")
-            val published = string(table["build"], "build") ?: throw SerializationException("the hearing table names no build")
-            string(table["version"], "version") ?: throw SerializationException("the hearing table has no version")
-            val words = objectOf(table["words"] ?: throw SerializationException("the hearing table has no words"), "words")
-            val allowances =
-                words.mapValues { (written, listed) ->
-                    val entries = listed as? JsonArray ?: throw SerializationException("$written is not an array")
-                    entries.map { allowance(it, written) }
-                }
-            if (published != build) throw WrongBuild(requested = build, published = published)
+            val header = header(table)
+            val words = table["words"] ?: throw SerializationException("the hearing table has no words")
+            val allowances = allowances(words)
+            if (header.build != build) throw WrongBuild(requested = build, published = header.build)
             return RecognizerQuirks(allowances)
         }
 
-        private fun objectOf(
-            element: JsonElement,
-            name: String,
-        ): JsonObject = element as? JsonObject ?: throw SerializationException("$name is not an object")
+        private class Header(
+            val build: String,
+            val version: String,
+        )
+
+        private fun header(table: JsonObject): Header {
+            val build =
+                string(table["build"], "build")
+                    ?: throw SerializationException("the hearing table names no build")
+            val version =
+                string(table["version"], "version")
+                    ?: throw SerializationException("the hearing table has no version")
+            return Header(build = build, version = version)
+        }
+
+        private fun allowances(words: JsonElement): Map<String, List<Allowance>> =
+            objectOf(words, "words").mapValues { (written, listed) ->
+                val entries = listed as? JsonArray ?: throw SerializationException("$written is not an array")
+                entries.map { allowance(it, written) }
+            }
 
         private fun allowance(
             element: JsonElement,
             written: String,
         ): Allowance {
-            val fields = element as? JsonObject ?: throw SerializationException("an allowance for $written is not an object")
+            val fields =
+                element as? JsonObject
+                    ?: throw SerializationException("an allowance for $written is not an object")
             val heard =
                 string(fields["heard"], "heard for $written")
                     ?: throw SerializationException("an allowance for $written has no heard spelling")
             return Allowance(heard = heard, after = string(fields["after"], "after for $written"))
         }
-
-        private fun string(
-            element: JsonElement?,
-            name: String,
-        ): String? =
-            when {
-                element == null || element is JsonNull -> null
-                element is JsonPrimitive && element.isString -> element.content
-                else -> throw SerializationException("$name is not a string: $element")
-            }
     }
 }

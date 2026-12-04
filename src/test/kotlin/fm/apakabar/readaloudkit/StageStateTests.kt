@@ -16,7 +16,10 @@ class StageStateTests {
     fun `restores a stored stage`(): List<DynamicTest> =
         Cases.tests(ProgressCases.all.stored, { it.name }) { case ->
             if (case.unknown == true) {
-                assertEquals(UnknownStageState(case.raw), assertFailsWith<UnknownStageState> { StageState.stored(case.raw) })
+                assertEquals(
+                    UnknownStageState(case.raw),
+                    assertFailsWith<UnknownStageState> { StageState.stored(case.raw) },
+                )
                 return@tests
             }
             val stage = checkNotNull(case.stage) { "a readable case pins the stage" }

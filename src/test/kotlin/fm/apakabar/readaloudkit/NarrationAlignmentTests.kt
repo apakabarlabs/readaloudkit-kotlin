@@ -44,7 +44,8 @@ data class CaseWord(
     val start: Double,
     val end: Double,
 ) {
-    val word: NarrationAlignment.Word get() = NarrationAlignment.Word(line = line, text = text, start = start, end = end)
+    val word: NarrationAlignment.Word
+        get() = NarrationAlignment.Word(line = line, text = text, start = start, end = end)
 }
 
 @Serializable
@@ -55,7 +56,8 @@ data class ExpectedAlignment(
     val recording: String? = null,
 ) {
     val alignment: NarrationAlignment
-        get() = NarrationAlignment(piece = piece, duration = duration, words = words.map { it.word }, recording = recording)
+        get() =
+            NarrationAlignment(piece = piece, duration = duration, words = words.map { it.word }, recording = recording)
 }
 
 @Serializable
@@ -79,7 +81,9 @@ data class DecodeCase(
     @SerialName("timing_error") val timingError: ExpectedTimingError? = null,
 ) {
     val data: ByteArray
-        get() = served?.let(Cases::bytes) ?: Cases.bytes(checkNotNull(json) { "$name: a case reads served or json" }, encoding)
+        get() =
+            served?.let(Cases::bytes)
+                ?: Cases.bytes(checkNotNull(json) { "$name: a case reads served or json" }, encoding)
 }
 
 @Serializable
@@ -117,16 +121,17 @@ data class TimingsCase(
 ) {
     val refusal: NarrationAlignment.AlignmentError?
         get() =
-            wordCountMismatch?.let { NarrationAlignment.AlignmentError.WordCountMismatch(expected = it.expected, found = it.found) }
-                ?: wordMismatch?.let {
-                    NarrationAlignment.AlignmentError.WordMismatch(
-                        index = it.index,
-                        expected = it.expected,
-                        found = it.found,
-                        expectedLine = it.expectedLine,
-                        foundLine = it.foundLine,
-                    )
-                }
+            wordCountMismatch?.let {
+                NarrationAlignment.AlignmentError.WordCountMismatch(expected = it.expected, found = it.found)
+            } ?: wordMismatch?.let {
+                NarrationAlignment.AlignmentError.WordMismatch(
+                    index = it.index,
+                    expected = it.expected,
+                    found = it.found,
+                    expectedLine = it.expectedLine,
+                    foundLine = it.foundLine,
+                )
+            }
 }
 
 class NarrationAlignmentTests {
@@ -135,7 +140,10 @@ class NarrationAlignmentTests {
         Cases.tests(AlignmentCases.all.decode, { it.name }) { case ->
             val data = case.data
             case.timingError?.let { expected ->
-                assertEquals(expected.error, assertFailsWith<NarrationAlignment.TimingError> { PublishedAlignment.decode(data) })
+                assertEquals(
+                    expected.error,
+                    assertFailsWith<NarrationAlignment.TimingError> { PublishedAlignment.decode(data) },
+                )
                 return@tests
             }
             if (case.malformed == true) {
@@ -167,7 +175,9 @@ class NarrationAlignmentTests {
             val timings = alignment.timings(passage, tokenizer)
             assertEquals(
                 checkNotNull(case.timings) { "a fitting case pins its timings" },
-                timings.map { ExpectedTiming(text = it.word.text, line = it.word.lineIndex, start = it.start, end = it.end) },
+                timings.map {
+                    ExpectedTiming(text = it.word.text, line = it.word.lineIndex, start = it.start, end = it.end)
+                },
             )
         }
 

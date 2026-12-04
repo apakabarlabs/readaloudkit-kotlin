@@ -42,7 +42,13 @@ import fm.apakabar.readaloudkit.WordTokenizer
 
 val tokenizer = WordTokenizer(interiorMarks = work.interiorMarks)
 val elisions = Elisions(fullForms = work.elisions)
-val tracker = SpokenLineTracker(lines = lines, quirks = RecognizerQuirks.none, elisions = elisions, tokenizer = tokenizer)
+val tracker =
+    SpokenLineTracker(
+        lines = lines,
+        quirks = RecognizerQuirks.none,
+        elisions = elisions,
+        tokenizer = tokenizer,
+    )
 val saidEveryWord = tracker.progress(heard = transcript).isComplete
 ```
 

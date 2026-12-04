@@ -31,7 +31,13 @@ class ReadmeTests {
         val work = Json.decodeFromString(Work.serializer(), SONNETS)
         val tokenizer = WordTokenizer(interiorMarks = work.interiorMarks)
         val elisions = Elisions(fullForms = work.elisions)
-        val tracker = SpokenLineTracker(lines = lines, quirks = RecognizerQuirks.none, elisions = elisions, tokenizer = tokenizer)
+        val tracker =
+            SpokenLineTracker(
+                lines = lines,
+                quirks = RecognizerQuirks.none,
+                elisions = elisions,
+                tokenizer = tokenizer,
+            )
         val saidEveryWord = tracker.progress(heard = transcript).isComplete
         return saidEveryWord
     }
@@ -117,10 +123,10 @@ class ReadmeTests {
         of: String,
         source: List<String>,
     ): List<String>? {
-        val start = source.indexOfFirst { it.startsWith("    private fun $of(") }.takeIf { it >= 0 } ?: return null
-        val open = (start until source.size).firstOrNull { source[it].endsWith("{") } ?: return null
-        val close = (open until source.size).firstOrNull { source[it] == "    }" } ?: return null
-        return source.subList(open + 1, close).map { it.trim() }
+        val start = source.indexOfFirst { it.startsWith("    private fun $of(") }.takeIf { it >= 0 }
+        val open = start?.let { (it until source.size).firstOrNull { line -> source[line].endsWith("{") } }
+        val close = open?.let { (it until source.size).firstOrNull { line -> source[line] == "    }" } }
+        return if (open != null && close != null) source.subList(open + 1, close).map { it.trim() } else null
     }
 
     private fun fencedBlocks(
@@ -128,7 +134,7 @@ class ReadmeTests {
         language: String,
     ): List<List<String>> {
         val blocks = mutableListOf<List<String>>()
-        var open: MutableList<String>? = null
+        var open: List<String>? = null
         for (line in trimmedLines(markdown)) {
             val block = open
             when {
@@ -136,8 +142,8 @@ class ReadmeTests {
                     blocks.add(block)
                     open = null
                 }
-                block != null -> block.add(line)
-                line == "```$language" -> open = mutableListOf()
+                block != null -> open = block + line
+                line == "```$language" -> open = emptyList()
             }
         }
         return blocks

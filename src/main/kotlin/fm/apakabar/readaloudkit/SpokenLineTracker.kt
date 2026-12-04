@@ -155,21 +155,32 @@ class SpokenLineTracker(
      * whatever checks the result needs no table of the build that heard it.
      */
     fun corrected(transcript: String): String {
+        val restored = StringBuilder()
+        var kept = 0
+        for ((span, printed) in restorations(transcript)) {
+            restored.append(transcript, kept, span.first).append(printed)
+            kept = span.last + 1
+        }
+        return restored.append(transcript, kept, transcript.length).toString()
+    }
+
+    private fun restorations(transcript: String): List<Pair<IntRange, String>> {
         val spans = tokenizer.wordRanges(transcript)
         val heard = spans.map { transcript.substring(it) }
         val checked = SpokenWords.check(expected = expected, heard = heard, quirks = quirks, elisions = elisions)
-        val restored = StringBuilder()
-        var kept = 0
-        for (index in checked.faithful.sorted()) {
-            val match = checked.matches[index]
-            if (match.heard.isEmpty()) continue
-            val said = match.heard.joinToString(" ") { heard[it] }
-            val printed = match.expected.joinToString(" ") { expected[it] }
-            if (isFaithful(said, to = printed, elisions = elisions)) continue
-            restored.append(transcript, kept, spans[match.heard.first].first).append(printed)
-            kept = spans[match.heard.last].last + 1
-        }
-        return restored.append(transcript, kept, transcript.length).toString()
+        return checked.faithful
+            .sorted()
+            .map { checked.matches[it] }
+            .filter { !it.heard.isEmpty() }
+            .mapNotNull { match ->
+                val said = match.heard.joinToString(" ") { heard[it] }
+                val printed = match.expected.joinToString(" ") { expected[it] }
+                if (isFaithful(said, to = printed, elisions = elisions)) {
+                    null
+                } else {
+                    spans[match.heard.first].first..spans[match.heard.last].last to printed
+                }
+            }
     }
 
     /** Pairs the original printed spellings with their check results. */
@@ -183,7 +194,7 @@ class SpokenLineTracker(
          * This threshold decides which words are compared. A word is credited only when
          * its spelling is faithful or an explicit recognizer quirk permits it.
          */
-        val closeSimilarityThreshold = 0.6
+        const val CLOSE_SIMILARITY_THRESHOLD = 0.6
 
         /** Counts spoken words in each line using [tokenizer]. */
         fun wordsPerLine(
@@ -200,8 +211,7 @@ class SpokenLineTracker(
             if (forLineAt !in wordsPerLine.indices) return emptyList()
             val start = wordsPerLine.take(forLineAt).sum()
             val end = minOf(start + wordsPerLine[forLineAt], states.size)
-            if (start >= end) return emptyList()
-            return states.subList(start, end).toList()
+            return if (start >= end) emptyList() else states.subList(start, end).toList()
         }
 
         /**

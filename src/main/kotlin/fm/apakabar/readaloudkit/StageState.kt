@@ -39,10 +39,12 @@ enum class StageState(
         fun stored(raw: Int): StageState = entries.firstOrNull { it.rawValue == raw } ?: throw UnknownStageState(raw)
 
         /** Derives the stage state from the states of all its pieces. */
-        fun read(states: List<PieceProgressState>): StageState {
-            if (states.isEmpty()) return UNTOUCHED
-            if (states.all { it == PieceProgressState.CLEARED }) return COMPLETE
-            return if (states.any { it != PieceProgressState.UNTOUCHED }) STARTED else UNTOUCHED
-        }
+        fun read(states: List<PieceProgressState>): StageState =
+            when {
+                states.isEmpty() -> UNTOUCHED
+                states.all { it == PieceProgressState.CLEARED } -> COMPLETE
+                states.any { it != PieceProgressState.UNTOUCHED } -> STARTED
+                else -> UNTOUCHED
+            }
     }
 }

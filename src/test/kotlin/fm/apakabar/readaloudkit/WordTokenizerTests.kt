@@ -38,7 +38,8 @@ data class ExpectedSegment(
     val space: String = "",
 ) {
     val segment: LineSegment
-        get() = LineSegment(wordIndex = index, openingMarks = opening, word = word, closingMarks = closing, space = space)
+        get() =
+            LineSegment(wordIndex = index, openingMarks = opening, word = word, closingMarks = closing, space = space)
 }
 
 @Serializable

@@ -73,7 +73,10 @@ class SpokenWordsTests {
         Cases.tests(SpokenWordsCases.all.faithful, { it.name }) { case ->
             val elisions = Cases.elisions(case.elisions)
 
-            assertEquals(case.faithful, SpokenLineTracker.isFaithful(case.heard, to = case.written, elisions = elisions))
+            assertEquals(
+                case.faithful,
+                SpokenLineTracker.isFaithful(case.heard, to = case.written, elisions = elisions),
+            )
         }
 
     @Test

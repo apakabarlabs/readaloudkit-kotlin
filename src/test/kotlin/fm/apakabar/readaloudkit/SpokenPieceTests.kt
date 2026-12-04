@@ -36,13 +36,22 @@ class SpokenPieceTests {
     fun `a check shows as the state a reader sees`() {
         val progress = SpokenLineTracker.Progress(listOf(WordCheck.CORRECT, WordCheck.CLOSE, WordCheck.WRONG))
 
-        assertEquals(listOf(WordReadingState.SAID, WordReadingState.CLOSE, WordReadingState.MISSED), progress.wordStates)
+        assertEquals(
+            listOf(WordReadingState.SAID, WordReadingState.CLOSE, WordReadingState.MISSED),
+            progress.wordStates,
+        )
     }
 
     @Test
     fun `a tracker keeps the tokenizer it was made with`() {
         val plain = WordTokenizer(interiorMarks = "-")
-        val tracker = SpokenLineTracker(line = "beauty's rose", quirks = RecognizerQuirks.none, elisions = Elisions.none, tokenizer = plain)
+        val tracker =
+            SpokenLineTracker(
+                line = "beauty's rose",
+                quirks = RecognizerQuirks.none,
+                elisions = Elisions.none,
+                tokenizer = plain,
+            )
 
         assertSame(plain, tracker.tokenizer)
     }

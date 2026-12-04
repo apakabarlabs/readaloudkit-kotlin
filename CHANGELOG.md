@@ -4,6 +4,16 @@ ReadAloudKit for Kotlin checks a reading aloud of a printed text against that te
 which written words were said, where in the text the reader is, and when each word
 sounds in a recorded narration.
 
+## Unreleased
+
+### Changed
+
+- `NarrationTimeline.leadIn`, `NarrationTimeline.linePause` and
+  `SpokenLineTracker.closeSimilarityThreshold` are renamed to Kotlin constant names:
+  `NarrationTimeline.LEAD_IN`, `NarrationTimeline.LINE_PAUSE` and
+  `SpokenLineTracker.CLOSE_SIMILARITY_THRESHOLD`. Their values are unchanged; rename
+  them where you use them.
+
 ## 0.4.0
 
 ### Added

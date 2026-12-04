@@ -65,8 +65,9 @@ class CaseCopyTests {
 
     companion object {
         private const val RESOURCES = "Tests/ReadAloudKitTests/Resources"
-        private const val LEAD_FILES = "https://raw.githubusercontent.com/apakabarlabs/readaloudkit-swift/main/$RESOURCES"
-        private const val LEAD_DIRECTORY = "https://api.github.com/repos/apakabarlabs/readaloudkit-swift/contents/$RESOURCES?ref=main"
+        private const val LEAD = "apakabarlabs/readaloudkit-swift"
+        private const val LEAD_FILES = "https://raw.githubusercontent.com/$LEAD/main/$RESOURCES"
+        private const val LEAD_DIRECTORY = "https://api.github.com/repos/$LEAD/contents/$RESOURCES?ref=main"
         private const val OK = 200
         private const val TIMEOUT_SECONDS = 10L
         private val CLIENT: HttpClient = HttpClient.newHttpClient()

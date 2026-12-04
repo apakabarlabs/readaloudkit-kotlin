@@ -10,8 +10,6 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.text.Normalizer
 
@@ -134,8 +132,8 @@ data class NarrationAlignment(
             val expectedLine: Int,
             val foundLine: Int,
         ) : AlignmentError(
-                "Word $index is \"$found\" on line $foundLine in the alignment " +
-                    "and \"$expected\" on line $expectedLine in the text.",
+                """Word $index is "$found" on line $foundLine in the alignment """ +
+                    """and "$expected" on line $expectedLine in the text.""",
             )
     }
 
@@ -206,12 +204,16 @@ data class NarrationAlignment(
         private fun composed(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
 
         internal fun read(element: JsonElement): NarrationAlignment {
-            val fields = element as? JsonObject ?: throw SerializationException("an alignment is not an object")
-            val listed = fields["words"] as? JsonArray ?: throw SerializationException("the alignment has no list of words")
+            val fields = objectOf(element, "an alignment")
+            val listed =
+                fields["words"] as? JsonArray
+                    ?: throw SerializationException("the alignment has no list of words")
             val words = listed.mapIndexed { index, word -> word(word, "word $index") }
             check(words)
             return NarrationAlignment(
-                piece = string(fields["piece"], "piece") ?: throw SerializationException("the alignment names no piece"),
+                piece =
+                    string(fields["piece"], "piece")
+                        ?: throw SerializationException("the alignment names no piece"),
                 duration = number(fields["duration"], "duration"),
                 words = words,
                 recording = string(fields["recording"], "recording"),
@@ -222,7 +224,7 @@ data class NarrationAlignment(
             element: JsonElement,
             name: String,
         ): Word {
-            val fields = element as? JsonObject ?: throw SerializationException("$name is not an object")
+            val fields = objectOf(element, name)
             return Word(
                 line = integer(fields["line"], "line of $name"),
                 text = string(fields["text"], "text of $name") ?: throw SerializationException("$name has no text"),
@@ -232,23 +234,24 @@ data class NarrationAlignment(
         }
 
         private fun check(words: List<Word>) {
-            for ((index, word) in words.withIndex()) {
-                if (!(word.start >= 0)) throw TimingError.NegativeStart(word = index, line = word.line)
-                if (!(word.end >= word.start)) throw TimingError.EndBeforeStart(word = index, line = word.line)
-                if (index > 0 && !(word.start >= words[index - 1].start)) {
-                    throw TimingError.StartBeforePrevious(word = index, line = word.line)
+            val error =
+                words.withIndex().firstNotNullOfOrNull { (index, word) ->
+                    timingError(index, word, previous = words.getOrNull(index - 1))
                 }
-            }
+            if (error != null) throw error
         }
 
-        internal fun string(
-            element: JsonElement?,
-            name: String,
-        ): String? =
+        private fun timingError(
+            index: Int,
+            word: Word,
+            previous: Word?,
+        ): TimingError? =
             when {
-                element == null || element is JsonNull -> null
-                element is JsonPrimitive && element.isString -> element.content
-                else -> throw SerializationException("$name is not a string: $element")
+                !(word.start >= 0) -> TimingError.NegativeStart(word = index, line = word.line)
+                !(word.end >= word.start) -> TimingError.EndBeforeStart(word = index, line = word.line)
+                previous != null && !(word.start >= previous.start) ->
+                    TimingError.StartBeforePrevious(word = index, line = word.line)
+                else -> null
             }
 
         private fun number(

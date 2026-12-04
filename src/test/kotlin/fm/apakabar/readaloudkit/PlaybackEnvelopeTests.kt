@@ -42,7 +42,7 @@ class PlaybackEnvelopeTests {
     fun `fades the edges`(): List<DynamicTest> =
         Cases.tests(AudioCases.all.gain, { it.name }) { case ->
             assertTrue((case.gains == null) != (case.everyFrame == null), "pins frames or all frames")
-            for ((frame, gain) in case.gains ?: emptyList()) {
+            for ((frame, gain) in case.gains.orEmpty()) {
                 assertEquals(gain.toFloat(), case.gain(at = frame.toLong()), "frame $frame")
             }
             case.everyFrame?.let { every ->

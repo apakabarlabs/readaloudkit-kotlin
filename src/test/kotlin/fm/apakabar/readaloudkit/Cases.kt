@@ -70,8 +70,9 @@ object Cases {
     fun elisions(fullForms: Map<String, List<String>>?): Elisions = fullForms?.let(::Elisions) ?: Elisions.none
 
     fun quirks(allowances: Map<String, List<YamlNode>>?): RecognizerQuirks =
-        allowances?.let { table -> RecognizerQuirks(table.mapValues { (written, entries) -> entries.map { allowance(it, written) } }) }
-            ?: RecognizerQuirks.none
+        allowances?.let { table ->
+            RecognizerQuirks(table.mapValues { (written, entries) -> entries.map { allowance(it, written) } })
+        } ?: RecognizerQuirks.none
 
     private fun allowance(
         node: YamlNode,
@@ -82,7 +83,8 @@ object Cases {
             is YamlMap -> {
                 val unread = node.entries.keys.map { it.content } - setOf("heard", "after")
                 check(unread.isEmpty()) { "an allowance for $written has keys no case reads: $unread" }
-                val heard = checkNotNull(node.get<YamlScalar>("heard")) { "an allowance for $written has no heard spelling" }
+                val heard =
+                    checkNotNull(node.get<YamlScalar>("heard")) { "an allowance for $written has no heard spelling" }
                 RecognizerQuirks.Allowance(heard = heard.content, after = node.get<YamlScalar>("after")?.content)
             }
             else -> error("an allowance for $written is neither a spelling nor a {heard, after} pair")
@@ -125,7 +127,10 @@ private val STAGE_STATES =
         "complete" to StageState.COMPLETE,
     )
 
-fun wordReadingState(name: String): WordReadingState = checkNotNull(WORD_READING_STATES[name]) { "$name is not a word reading state" }
+fun wordReadingState(name: String): WordReadingState =
+    checkNotNull(WORD_READING_STATES[name]) {
+        "$name is not a word reading state"
+    }
 
 fun pieceProgressState(name: String): PieceProgressState =
     checkNotNull(PIECE_PROGRESS_STATES[name]) { "$name is not a piece progress state" }

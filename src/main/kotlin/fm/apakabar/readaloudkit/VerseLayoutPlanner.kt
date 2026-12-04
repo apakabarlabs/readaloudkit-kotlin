@@ -49,7 +49,9 @@ object VerseLayoutPlanner {
         candidateWidths: List<Double>,
         indent: Double,
     ): VerseLayoutPlan {
-        val widest = candidateWidths.maxOrNull() ?: return VerseLayoutPlan(columnWidth = 0.0, rowStarts = lines.map { listOf(0) })
+        val widest =
+            candidateWidths.maxOrNull()
+                ?: return VerseLayoutPlan(columnWidth = 0.0, rowStarts = lines.map { listOf(0) })
 
         val candidates =
             candidateWidths.sortedDescending().map { width ->
@@ -86,52 +88,77 @@ object VerseLayoutPlanner {
         width: Double,
         indent: Double,
     ): Break {
-        if (words.size <= 1) return Break(listOf(0), 0.0)
-        if (run(words, from = 0, to = words.size, spaceWidth = spaceWidth) <= width) {
+        if (words.size <= 1 || run(words, from = 0, to = words.size, spaceWidth = spaceWidth) <= width) {
             return Break(listOf(0), 0.0)
         }
-
         val turnoverWidth = width - indent
-        var bestBreak: Pair<Int, Double>? = null
-        var fallback: Pair<Int, Double>? = null
-
-        for (split in 1 until words.size) {
-            val head = run(words, from = 0, to = split, spaceWidth = spaceWidth)
-            val tail = run(words, from = split, to = words.size, spaceWidth = spaceWidth)
-
-            if (!(head <= width)) break
-            if (!(tail <= turnoverWidth)) {
-                val overflow = tail - turnoverWidth
-                if (fallback == null || overflow < fallback.second) {
-                    fallback = split to overflow
-                }
-                continue
-            }
-
-            var cost = abs(head - (tail + indent))
-            if (words.size - split == 1) cost += LONELY_WORD_PENALTY
-            if (tail < turnoverWidth * MINIMUM_TURNOVER_FRACTION) cost += SHORT_TURNOVER_PENALTY
-
-            if (bestBreak == null || cost < bestBreak.second) {
-                bestBreak = split to cost
-            }
-        }
-
-        val chosen = bestBreak
-        if (chosen == null) {
-            val split = fallback?.first ?: max(words.size - 1, 1)
-            val rest =
-                breakLine(
-                    words = words.subList(split, words.size),
-                    spaceWidth = spaceWidth,
-                    width = turnoverWidth,
-                    indent = 0.0,
-                )
-            val starts = listOf(0, split) + rest.starts.drop(1).map { it + split }
-            return Break(starts, LONELY_WORD_PENALTY + rest.cost)
-        }
-        return Break(listOf(0, chosen.first), chosen.second)
+        val splits =
+            (1 until words.size)
+                .asSequence()
+                .map { split ->
+                    Split(
+                        at = split,
+                        head = run(words, from = 0, to = split, spaceWidth = spaceWidth),
+                        tail = run(words, from = split, to = words.size, spaceWidth = spaceWidth),
+                    )
+                }.takeWhile { it.head <= width }
+                .toList()
+        val balanced =
+            lowest(
+                splits
+                    .filter { it.tail <= turnoverWidth }
+                    .map { it.at to balanceCost(it, words.size, indent, turnoverWidth) },
+            )
+        return balanced?.let { (split, cost) -> Break(listOf(0, split), cost) }
+            ?: turnedOver(words, splits = splits, spaceWidth = spaceWidth, turnoverWidth = turnoverWidth)
     }
+
+    private class Split(
+        val at: Int,
+        val head: Double,
+        val tail: Double,
+    )
+
+    private fun balanceCost(
+        split: Split,
+        wordCount: Int,
+        indent: Double,
+        turnoverWidth: Double,
+    ): Double {
+        var cost = abs(split.head - (split.tail + indent))
+        if (wordCount - split.at == 1) cost += LONELY_WORD_PENALTY
+        if (split.tail < turnoverWidth * MINIMUM_TURNOVER_FRACTION) cost += SHORT_TURNOVER_PENALTY
+        return cost
+    }
+
+    private fun turnedOver(
+        words: List<Double>,
+        splits: List<Split>,
+        spaceWidth: Double,
+        turnoverWidth: Double,
+    ): Break {
+        val leastOverflow =
+            lowest(
+                splits
+                    .filter { !(it.tail <= turnoverWidth) }
+                    .map { it.at to it.tail - turnoverWidth },
+            )
+        val split = leastOverflow?.first ?: max(words.size - 1, 1)
+        val rest =
+            breakLine(
+                words = words.subList(split, words.size),
+                spaceWidth = spaceWidth,
+                width = turnoverWidth,
+                indent = 0.0,
+            )
+        val starts = listOf(0, split) + rest.starts.drop(1).map { it + split }
+        return Break(starts, LONELY_WORD_PENALTY + rest.cost)
+    }
+
+    private fun lowest(scored: List<Pair<Int, Double>>): Pair<Int, Double>? =
+        scored.fold(null as Pair<Int, Double>?) { best, candidate ->
+            if (best == null || candidate.second < best.second) candidate else best
+        }
 
     internal fun run(
         words: List<Double>,

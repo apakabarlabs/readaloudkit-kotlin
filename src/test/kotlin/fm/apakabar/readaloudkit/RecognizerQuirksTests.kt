@@ -47,7 +47,10 @@ data class QuirksCase(
     val queries: List<QuirkQuery>? = null,
 ) {
     fun quirks(): RecognizerQuirks {
-        val data = served?.let(Cases::bytes) ?: table?.let { Cases.bytes(it, encoding) } ?: return Cases.quirks(allowances)
+        val data =
+            served?.let(Cases::bytes)
+                ?: table?.let { Cases.bytes(it, encoding) }
+                ?: return Cases.quirks(allowances)
         val build = checkNotNull(build) { "$name: a table is read for a build" }
         return RecognizerQuirks.decode(data, build = build)
     }
@@ -74,7 +77,7 @@ class RecognizerQuirksTests {
             }
             val quirks = case.quirks()
             assertEquals(checkNotNull(case.empty) { "a readable case pins emptiness" }, quirks.isEmpty)
-            for (query in case.queries ?: emptyList()) {
+            for (query in case.queries.orEmpty()) {
                 assertEquals(
                     query.allowed,
                     quirks.allows(query.heard, forWritten = query.written, after = query.after),
