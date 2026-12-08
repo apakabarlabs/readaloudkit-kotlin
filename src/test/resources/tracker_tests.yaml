@@ -225,6 +225,24 @@ tests:
     complete: true
     all_wrong: false
 
+  - name: "three words heard as one still count as said"
+    lines: ["I am a nurse at the hospital."]
+    interior_marks: "'’-"
+    line_lengths: [7]
+    heard: "I am anurseat the hospital."
+    checks: [correct, correct, correct, correct, correct, correct, correct]
+    complete: true
+    all_wrong: false
+
+  - name: "a whole line heard as one word still counts as said"
+    lines: ["Dobro jutro, kako ste danas?"]
+    interior_marks: "'’-"
+    line_lengths: [5]
+    heard: "Dobrojutrokakostedanas?"
+    checks: [correct, correct, correct, correct, correct]
+    complete: true
+    all_wrong: false
+
   - name: "a line not yet attempted waits on its first word"
     lines: ["From fairest creatures we desire increase,"]
     interior_marks: "'’-"

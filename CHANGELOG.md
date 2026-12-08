@@ -4,10 +4,19 @@ ReadAloudKit for Kotlin checks a reading aloud of a printed text against that te
 which written words were said, where in the text the reader is, and when each word
 sounds in a recorded narration.
 
-## Unreleased
+## 0.5.0
 
 ### Changed
 
+- `SpokenLineTracker` counts printed words as said when the recogniser wrote any number
+  of them as one word: "I am a nurse at the hospital." heard as "I am anurseat the
+  hospital.", or "Dobro jutro, kako ste danas?" heard as "Dobrojutrokakostedanas?". The
+  heard word must be those printed words written together, letter for letter and in
+  order; case, punctuation and accents on Latin letters are ignored, as in every match,
+  and no other letter may differ. Before, three or more printed words written as one
+  came back as missed unless the `RecognizerQuirks` hearing table listed them. The
+  package now needs readalign-kotlin 0.24.0, where this match lives. The same as
+  readaloudkit-swift 0.5.0, checked against the same shared cases.
 - `NarrationTimeline.leadIn`, `NarrationTimeline.linePause` and
   `SpokenLineTracker.closeSimilarityThreshold` are renamed to Kotlin constant names:
   `NarrationTimeline.LEAD_IN`, `NarrationTimeline.LINE_PAUSE` and
