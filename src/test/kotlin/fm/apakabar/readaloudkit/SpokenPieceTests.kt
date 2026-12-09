@@ -22,6 +22,7 @@ class SpokenPieceTests {
                 quirks = RecognizerQuirks.none,
                 elisions = Elisions.none,
                 tokenizer = Cases.sonnetsTokenizer,
+                numerals = null,
             )
         val progress = tracker.progress(heard = quatrain.joinToString(" "))
         val states = progress.wordStates
@@ -51,6 +52,7 @@ class SpokenPieceTests {
                 quirks = RecognizerQuirks.none,
                 elisions = Elisions.none,
                 tokenizer = plain,
+                numerals = null,
             )
 
         assertSame(plain, tracker.tokenizer)
@@ -65,6 +67,7 @@ class SpokenPieceTests {
                 quirks = RecognizerQuirks.none,
                 elisions = listed,
                 tokenizer = Cases.sonnetsTokenizer,
+                numerals = null,
             )
 
         assertSame(listed, tracker.elisions)

@@ -1,5 +1,6 @@
 package fm.apakabar.readaloudkit
 
+import fm.apakabar.readalign.Numerals
 import java.text.BreakIterator
 
 private const val CHARACTER_TABULATION = 0x09
@@ -26,6 +27,14 @@ internal class Characters(
     val count: Int get() = bounds.size - 1
 
     fun isLetter(index: Int): Boolean = Character.isAlphabetic(base(index))
+
+    fun isFigure(index: Int): Boolean = index in 0 until count && Numerals.isFigure(cluster(index))
+
+    fun isSign(index: Int): Boolean = Numerals.isSign(cluster(index))
+
+    fun isPunctuation(index: Int): Boolean = Numerals.isPunctuation(cluster(index))
+
+    private fun cluster(index: Int): String = text.substring(bounds[index], bounds[index + 1])
 
     fun isWhitespace(index: Int): Boolean {
         val base = base(index)

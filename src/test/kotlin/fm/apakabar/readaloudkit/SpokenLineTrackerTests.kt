@@ -1,6 +1,7 @@
 package fm.apakabar.readaloudkit
 
 import com.charleskorn.kaml.YamlNode
+import fm.apakabar.readalign.Numerals
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.DynamicTest
@@ -43,6 +44,7 @@ data class TrackerCase(
     val quirks: Map<String, List<YamlNode>>? = null,
     @SerialName("interior_marks") val interiorMarks: String,
     val elisions: Map<String, List<String>>? = null,
+    val language: String? = null,
     @SerialName("line_lengths") val lineLengths: List<Int>,
     val heard: String? = null,
     val checks: List<WordCheck>? = null,
@@ -58,6 +60,7 @@ data class TrackerCase(
                 quirks = Cases.quirks(quirks),
                 elisions = Cases.elisions(elisions),
                 tokenizer = Cases.tokenizer(interiorMarks),
+                numerals = language?.let(Numerals::of),
             )
 }
 
@@ -88,6 +91,7 @@ class SpokenLineTrackerTests {
                     quirks = Cases.quirks(case.quirks),
                     elisions = Cases.elisions(case.elisions),
                     tokenizer = Cases.tokenizer(case.interiorMarks),
+                    numerals = null,
                 )
 
             assertEquals(case.corrected, tracker.corrected(case.heard))

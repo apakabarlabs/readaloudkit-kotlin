@@ -1,5 +1,6 @@
 package fm.apakabar.readaloudkit
 
+import fm.apakabar.readalign.Numerals
 import fm.apakabar.readalign.normalize
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -63,25 +64,30 @@ data class WordAttempt(
  * The whole transcript is aligned at once so one misrecognized word does not shift
  * every word that follows it.
  *
- * [quirks], [elisions] and [tokenizer] have no default: each comes from the
- * recogniser's or the work's data, and `RecognizerQuirks.none` is passed by name.
+ * [quirks], [elisions], [tokenizer] and [numerals] have no default: each comes from the
+ * recogniser's, the work's or the language's data, and `RecognizerQuirks.none` and a null
+ * numerals are passed by name.
  *
  * @property quirks Model-specific transcription allowances applied while checking.
  * @property elisions The full forms of the elided spellings the work prints, from the work's data.
  * @property tokenizer Splits both the printed lines and every transcript checked against them.
+ * @property numerals How the language of the lines says a number, so that one said in words
+ *   counts for one printed in figures and the other way round; null where nothing says it.
  */
 class SpokenLineTracker(
     lines: List<String>,
     val quirks: RecognizerQuirks,
     val elisions: Elisions,
     val tokenizer: WordTokenizer,
+    val numerals: Numerals?,
 ) {
     constructor(
         line: String,
         quirks: RecognizerQuirks,
         elisions: Elisions,
         tokenizer: WordTokenizer,
-    ) : this(listOf(line), quirks, elisions, tokenizer)
+        numerals: Numerals?,
+    ) : this(listOf(line), quirks, elisions, tokenizer, numerals)
 
     /**
      * The result for every expected word in one attempt.
@@ -136,7 +142,14 @@ class SpokenLineTracker(
      */
     fun progress(heard: String): Progress {
         val said = tokenizer.wordRanges(heard).map { heard.substring(it) }
-        val checked = SpokenWords.check(expected = expected, heard = said, quirks = quirks, elisions = elisions)
+        val checked =
+            SpokenWords.check(
+                expected = expected,
+                heard = said,
+                quirks = quirks,
+                elisions = elisions,
+                numerals = numerals,
+            )
         val checks = MutableList(expected.size) { WordCheck.WRONG }
         for ((index, match) in checked.matches.withIndex()) {
             val check = if (index in checked.faithful) WordCheck.CORRECT else WordCheck.CLOSE
@@ -167,7 +180,14 @@ class SpokenLineTracker(
     private fun restorations(transcript: String): List<Pair<IntRange, String>> {
         val spans = tokenizer.wordRanges(transcript)
         val heard = spans.map { transcript.substring(it) }
-        val checked = SpokenWords.check(expected = expected, heard = heard, quirks = quirks, elisions = elisions)
+        val checked =
+            SpokenWords.check(
+                expected = expected,
+                heard = heard,
+                quirks = quirks,
+                elisions = elisions,
+                numerals = numerals,
+            )
         return checked.faithful
             .sorted()
             .map { checked.matches[it] }
@@ -175,7 +195,7 @@ class SpokenLineTracker(
             .mapNotNull { match ->
                 val said = match.heard.joinToString(" ") { heard[it] }
                 val printed = match.expected.joinToString(" ") { expected[it] }
-                if (isFaithful(said, to = printed, elisions = elisions)) {
+                if (isFaithful(said, to = printed, elisions = elisions, numerals = numerals)) {
                     null
                 } else {
                     spans[match.heard.first].first..spans[match.heard.last].last to printed
@@ -218,15 +238,17 @@ class SpokenLineTracker(
          * Reports whether a heard spelling faithfully represents a written word.
          *
          * Case and punctuation are ignored. An elided spelling also counts as said when
-         * the heard word is the full form [elisions] gives for it; nothing else is restored.
+         * the heard word is the full form [elisions] gives for it, and a number when
+         * [numerals] reads the one side as the other; nothing else is restored.
          */
         fun isFaithful(
             heard: String,
             to: String,
             elisions: Elisions,
+            numerals: Numerals?,
         ): Boolean {
             val said = normalize(heard)
-            return said == normalize(to) || said in elisions.fullForms(of = to)
+            return said == normalize(to) || said in elisions.fullForms(of = to) || numerals?.agree(to, heard) == true
         }
     }
 }

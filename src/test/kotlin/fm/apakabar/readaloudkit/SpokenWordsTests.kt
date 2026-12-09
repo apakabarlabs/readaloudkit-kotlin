@@ -62,6 +62,7 @@ class SpokenWordsTests {
                     heard = case.heard,
                     quirks = Cases.quirks(case.quirks),
                     elisions = Cases.elisions(case.elisions),
+                    numerals = null,
                 )
 
             assertEquals(case.matches, checked.matches.map(ExpectedMatch::of))
@@ -75,7 +76,7 @@ class SpokenWordsTests {
 
             assertEquals(
                 case.faithful,
-                SpokenLineTracker.isFaithful(case.heard, to = case.written, elisions = elisions),
+                SpokenLineTracker.isFaithful(case.heard, to = case.written, elisions = elisions, numerals = null),
             )
         }
 
@@ -88,6 +89,7 @@ class SpokenWordsTests {
                 quirks = quirks,
                 elisions = Elisions.none,
                 tokenizer = Cases.sonnetsTokenizer,
+                numerals = null,
             )
         val progress = tracker.progress(heard = "oh air of dove")
         val checked =
@@ -96,6 +98,7 @@ class SpokenWordsTests {
                 heard = listOf("oh", "air", "of", "dove"),
                 quirks = quirks,
                 elisions = Elisions.none,
+                numerals = null,
             )
         val faithful = progress.checks.indices.filter { progress.checks[it] == WordCheck.CORRECT }
         val byCheck =

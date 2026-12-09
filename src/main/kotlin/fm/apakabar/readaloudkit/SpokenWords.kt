@@ -1,5 +1,6 @@
 package fm.apakabar.readaloudkit
 
+import fm.apakabar.readalign.Numerals
 import fm.apakabar.readalign.TranscriptAligner
 import fm.apakabar.readalign.WordMatch
 import fm.apakabar.readalign.normalize
@@ -32,33 +33,35 @@ object SpokenWords {
     /**
      * Aligns heard words with expected words and applies explicit recognizer quirks.
      *
-     * [threshold] decides which words may be compared; acceptance still requires a
-     * faithful spelling, the full form [elisions] gives for an elided one, or an explicit
-     * quirk. A listed full form or quirk also pairs its words however unlike they look.
+     * [SpokenLineTracker.CLOSE_SIMILARITY_THRESHOLD] decides which words may be compared;
+     * acceptance still requires a faithful spelling, the full form [elisions] gives for an
+     * elided one, a number [numerals] reads as what was printed, or an explicit quirk. A
+     * listed full form or quirk also pairs its words however unlike they look.
      */
     fun check(
         expected: List<String>,
         heard: List<String>,
         quirks: RecognizerQuirks,
         elisions: Elisions,
-        threshold: Double = SpokenLineTracker.CLOSE_SIMILARITY_THRESHOLD,
+        numerals: Numerals?,
     ): Check {
         val matches =
             TranscriptAligner.pair(
                 expected = expected,
                 heard = heard,
-                threshold = threshold,
+                threshold = SpokenLineTracker.CLOSE_SIMILARITY_THRESHOLD,
                 equivalent = { written, said, preceding ->
                     quirks.allows(said, forWritten = written, after = preceding) ||
                         normalize(said) in elisions.fullForms(of = written)
                 },
+                numerals = numerals,
             )
         val faithful = mutableSetOf<Int>()
         for ((index, match) in matches.withIndex()) {
             val said = match.heard.joinToString("") { heard[it] }
             val written = match.expected.joinToString("") { expected[it] }
             val before = if (match.expected.first > 0) expected[match.expected.first - 1] else null
-            if (SpokenLineTracker.isFaithful(said, to = written, elisions = elisions) ||
+            if (SpokenLineTracker.isFaithful(said, to = written, elisions = elisions, numerals = numerals) ||
                 quirks.allows(said, forWritten = written, after = before)
             ) {
                 faithful.add(index)

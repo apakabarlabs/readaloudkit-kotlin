@@ -15,6 +15,21 @@
 #
 # `passage` cases list what `words(in:)` returns for a passage of several lines.
 words:
+  - name: "figures are words, with a mark between two of them and a sign beside them"
+    line: "On „25. maj” at 4.30 it cost $12, 10% off the 12-hour fare."
+    interior_marks: "'’-"
+    words: ["On", "25", "maj", "at", "4.30", "it", "cost", "$12", "10%", "off", "the", "12-hour", "fare"]
+
+  - name: "a sign with no figure beside it stays in a word where the language lists it as an interior mark"
+    line: "AT$T and AT%T"
+    interior_marks: "$"
+    words: ["AT$T", "and", "AT", "T"]
+
+  - name: "a sign or a mark with no figure beside it is not part of a word"
+    line: "Price: $ 12 . 5"
+    interior_marks: ""
+    words: ["Price", "12", "5"]
+
   - name: "apostrophes hold elisions together, typeset"
     line: "That thereby beauty’s rose might never die,"
     interior_marks: "'’-"

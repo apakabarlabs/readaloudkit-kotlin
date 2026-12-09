@@ -19,6 +19,7 @@ val tracker =
         quirks = RecognizerQuirks.none,
         elisions = elisions,
         tokenizer = tokenizer,
+        numerals = Numerals.of("eng"),
     )
 val progress = tracker.progress(heard = "will be a tattered weed of small worth held")
 val completed = progress.isComplete
@@ -26,7 +27,8 @@ val completed = progress.isComplete
 
 `work` stands for the work's data: the marks its script keeps inside a word, and the
 full forms of each elided spelling it prints. `WordTokenizer` and `Elisions` hold no
-language of their own. `quirks` is passed by name too, here `RecognizerQuirks.none` for
+language of their own; `Numerals`, from ReadAlign, is how the language of the lines says
+a number, and is null for a language ReadAlign does not describe. `quirks` is passed by name too, here `RecognizerQuirks.none` for
 a recogniser with nothing to patch.
 
 Use `RecognizerQuirks` only for repeatable output of a named recognizer build.

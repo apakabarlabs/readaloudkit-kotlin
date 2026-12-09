@@ -2,6 +2,7 @@ package fm.apakabar.readaloudkit
 
 import fm.apakabar.readalign.RecognizedWord
 import fm.apakabar.readalign.SpeechWeighting
+import fm.apakabar.readalign.SpokenLanguage
 import fm.apakabar.readalign.TranscriptAligner
 
 /**
@@ -16,6 +17,12 @@ fun TranscriptAligner.timings(
     duration: Double,
     weighting: SpeechWeighting,
 ): List<WordTiming> {
-    val spans = align(expected = words.map { it.text }, heard = heard, duration = duration, weighting = weighting)
+    val spans =
+        align(
+            expected = words.map { it.text },
+            heard = heard,
+            duration = duration,
+            language = SpokenLanguage(weighting),
+        )
     return words.zip(spans) { word, span -> WordTiming(word = word, start = span.start, end = span.end) }
 }

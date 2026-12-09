@@ -35,6 +35,7 @@ library is built on readalign-swift.
 ## Use
 
 ```kotlin
+import fm.apakabar.readalign.Numerals
 import fm.apakabar.readaloudkit.Elisions
 import fm.apakabar.readaloudkit.RecognizerQuirks
 import fm.apakabar.readaloudkit.SpokenLineTracker
@@ -48,6 +49,7 @@ val tracker =
         quirks = RecognizerQuirks.none,
         elisions = elisions,
         tokenizer = tokenizer,
+        numerals = Numerals.of("eng"),
     )
 val saidEveryWord = tracker.progress(heard = transcript).isComplete
 ```
@@ -102,7 +104,7 @@ repositories {
 }
 
 dependencies {
-    implementation("fm.apakabar:readaloudkit-kotlin:0.5.0")
+    implementation("fm.apakabar:readaloudkit-kotlin:0.6.0")
 }
 ```
 

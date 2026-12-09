@@ -372,6 +372,55 @@ tests:
 # What a recogniser answers once its hearing table is applied to its own transcript, as
 # against the same printed `lines`: each case gives `interior_marks`, optionally
 # `quirks` and `elisions` as above, the `heard` transcript and the `corrected` one.
+  - name: "a number heard in figures counts for the words printed for it"
+    lines: ["washing dishes for twelve dollars an hour"]
+    interior_marks: "'’-"
+    language: eng
+    line_lengths: [7]
+    heard: "washing dishes for $12 an hour"
+    checks: [correct, correct, correct, correct, correct, correct, correct]
+    complete: true
+    all_wrong: false
+
+  - name: "a year heard in figures counts for every word it is printed in"
+    lines: ["Nací en mil novecientos noventa y seis en Dakar."]
+    interior_marks: ""
+    language: spa
+    line_lengths: [9]
+    heard: "Nací en 1996 en Dakar."
+    checks: [correct, correct, correct, correct, correct, correct, correct, correct, correct]
+    complete: true
+    all_wrong: false
+
+  - name: "a number printed in figures counts when it is said in words"
+    lines: ["plivam subotom u bazenu „25. maj”"]
+    interior_marks: ""
+    language: srp
+    line_lengths: [6]
+    heard: "plivam subotom u bazenu dvadeset peti maj"
+    checks: [correct, correct, correct, correct, correct, correct]
+    complete: true
+    all_wrong: false
+
+  - name: "a different number is not the number printed"
+    lines: ["I am thirty-four years old"]
+    interior_marks: "'’-"
+    language: eng
+    line_lengths: [5]
+    heard: "I am 35 years old"
+    checks: [correct, correct, wrong, correct, correct]
+    complete: false
+    all_wrong: false
+
+  - name: "with no language a number heard in figures is not the words printed for it"
+    lines: ["I am thirty-four years old"]
+    interior_marks: "'’-"
+    line_lengths: [5]
+    heard: "I am 34 years old"
+    checks: [correct, correct, wrong, correct, correct]
+    complete: false
+    all_wrong: false
+
 corrections:
   - name: "a patched spelling comes back printed, the rest as heard"
     lines: ["Alack! what poverty my Muse brings forth,"]

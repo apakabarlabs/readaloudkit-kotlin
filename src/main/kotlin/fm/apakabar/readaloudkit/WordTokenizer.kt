@@ -138,8 +138,14 @@ class WordTokenizer(
         index: Int,
         hasStarted: Boolean,
     ): Boolean {
-        if (characters.isLetter(index)) return true
-        return hasStarted && characters.isAll(index, interiorMarks)
+        if (characters.isLetter(index) || characters.isFigure(index)) return true
+        val figureBefore = characters.isFigure(index - 1)
+        val figureAfter = characters.isFigure(index + 1)
+        return when {
+            characters.isSign(index) && (figureAfter || (hasStarted && figureBefore)) -> true
+            hasStarted && figureBefore && figureAfter && characters.isPunctuation(index) -> true
+            else -> hasStarted && characters.isAll(index, interiorMarks)
+        }
     }
 
     private fun trimInteriorMarks(
@@ -148,7 +154,16 @@ class WordTokenizer(
         end: Int,
     ): IntRange {
         var last = end
-        while (last > start && !characters.isLetter(last - 1)) last--
+        while (last > start && !keepsTheEnd(characters, start, last - 1)) last--
         return start until last
+    }
+
+    private fun keepsTheEnd(
+        characters: Characters,
+        start: Int,
+        index: Int,
+    ): Boolean {
+        if (characters.isLetter(index) || characters.isFigure(index)) return true
+        return characters.isSign(index) && index > start && characters.isFigure(index - 1)
     }
 }

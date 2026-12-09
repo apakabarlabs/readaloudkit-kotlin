@@ -1,5 +1,6 @@
 package fm.apakabar.readaloudkit.readme
 
+import fm.apakabar.readalign.Numerals
 import fm.apakabar.readaloudkit.Elisions
 import fm.apakabar.readaloudkit.RecognizerQuirks
 import fm.apakabar.readaloudkit.SpokenLineTracker
@@ -37,6 +38,7 @@ class ReadmeTests {
                 quirks = RecognizerQuirks.none,
                 elisions = elisions,
                 tokenizer = tokenizer,
+                numerals = Numerals.of("eng"),
             )
         val saidEveryWord = tracker.progress(heard = transcript).isComplete
         return saidEveryWord
@@ -52,6 +54,7 @@ class ReadmeTests {
                 quirks = RecognizerQuirks.none,
                 elisions = elisions,
                 tokenizer = tokenizer,
+                numerals = Numerals.of("eng"),
             )
         val progress = tracker.progress(heard = "will be a tattered weed of small worth held")
         val completed = progress.isComplete
