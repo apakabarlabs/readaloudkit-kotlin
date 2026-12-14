@@ -1,6 +1,5 @@
 .DEFAULT_GOAL := build
 SHELL := /bin/bash
-.SHELLFLAGS := -eo pipefail -c
 
 .PHONY: build test test-build docs comments lint lint-fix format install install-tools publish publish-local publish-check
 
@@ -24,7 +23,7 @@ docs:
 lint: comments
 	./gradlew ktlintCheck
 	mkdir -p build
-	./gradlew detektMain --rerun detektTest --rerun 2>&1 | tee build/detekt.log
+	set -o pipefail; ./gradlew detektMain --rerun detektTest --rerun 2>&1 | tee build/detekt.log
 	! grep "compiler errors found during analysis" build/detekt.log
 
 lint-fix:
