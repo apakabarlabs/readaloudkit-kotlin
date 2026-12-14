@@ -24,7 +24,7 @@ dependencies {
     api("fm.apakabar:readalign-kotlin:0.25.0")
     api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
-    testImplementation("io.heapy.kotaml:kotaml:0.113.0")
+    testImplementation("io.heapy.kotaml:kotaml:0.114.0")
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
 }
