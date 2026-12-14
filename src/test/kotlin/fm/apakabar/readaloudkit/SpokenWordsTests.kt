@@ -3,6 +3,7 @@ package fm.apakabar.readaloudkit
 import com.charleskorn.kaml.YamlNode
 import fm.apakabar.readalign.WordMatch
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
@@ -14,7 +15,7 @@ data class SpokenWordsCases(
     val faithful: List<FaithfulCase>,
 ) {
     companion object {
-        val all: SpokenWordsCases by lazy { Cases.load("spoken_words_tests.yaml", serializer()) }
+        val all: SpokenWordsCases by lazy { Cases.load("spoken_words_tests.yaml", serializer<SpokenWordsCases>()) }
     }
 }
 

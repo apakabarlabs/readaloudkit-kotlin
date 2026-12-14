@@ -1,4 +1,6 @@
 .DEFAULT_GOAL := build
+SHELL := /bin/bash
+.SHELLFLAGS := -eo pipefail -c
 
 .PHONY: build test test-build docs comments lint lint-fix format install install-tools publish publish-local publish-check
 
@@ -17,8 +19,13 @@ test-build:
 docs:
 	./gradlew dokkaGeneratePublicationHtml
 
+# detekt reports code it could not compile only as a line in its output and still passes,
+# so it runs every time, never from the cache, and that line fails the lint.
 lint: comments
-	./gradlew ktlintCheck detektMain detektTest
+	./gradlew ktlintCheck
+	mkdir -p build
+	./gradlew detektMain --rerun detektTest --rerun 2>&1 | tee build/detekt.log
+	! grep "compiler errors found during analysis" build/detekt.log
 
 lint-fix:
 	./gradlew ktlintFormat

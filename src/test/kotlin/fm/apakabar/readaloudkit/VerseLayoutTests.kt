@@ -1,6 +1,7 @@
 package fm.apakabar.readaloudkit
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
@@ -14,7 +15,7 @@ data class LayoutCases(
     val run: List<RunCase>,
 ) {
     companion object {
-        val all: LayoutCases by lazy { Cases.load("layout_tests.yaml", serializer()) }
+        val all: LayoutCases by lazy { Cases.load("layout_tests.yaml", serializer<LayoutCases>()) }
     }
 }
 

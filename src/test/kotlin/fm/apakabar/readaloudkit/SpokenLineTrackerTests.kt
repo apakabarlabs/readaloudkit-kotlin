@@ -4,6 +4,7 @@ import com.charleskorn.kaml.YamlNode
 import fm.apakabar.readalign.Numerals
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 import kotlin.test.assertEquals
@@ -14,7 +15,7 @@ data class TrackerCases(
     val corrections: List<CorrectionCase>,
 ) {
     companion object {
-        private val file: TrackerCases by lazy { Cases.load("tracker_tests.yaml", serializer()) }
+        private val file: TrackerCases by lazy { Cases.load("tracker_tests.yaml", serializer<TrackerCases>()) }
         val all: List<TrackerCase> get() = file.tests
         val corrections: List<CorrectionCase> get() = file.corrections
     }

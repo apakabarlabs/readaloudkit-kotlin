@@ -4,6 +4,7 @@ import com.charleskorn.kaml.Yaml
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
@@ -17,7 +18,7 @@ data class TokenizerCases(
     val passage: List<PassageCase>,
 ) {
     companion object {
-        val all: TokenizerCases by lazy { Cases.load("tokenizer_tests.yaml", serializer()) }
+        val all: TokenizerCases by lazy { Cases.load("tokenizer_tests.yaml", serializer<TokenizerCases>()) }
     }
 }
 
@@ -93,6 +94,6 @@ class WordTokenizerTests {
     fun `a case that does not name its interior marks cannot be read`() {
         val unnamed = """{name: "no language", line: "beauty's rose", words: ["beauty's", "rose"]}"""
 
-        assertFailsWith<SerializationException> { Yaml.decodeFromString(WordsCase.serializer(), unnamed) }
+        assertFailsWith<SerializationException> { Yaml.decodeFromString(serializer<WordsCase>(), unnamed) }
     }
 }

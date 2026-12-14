@@ -2,6 +2,7 @@ package fm.apakabar.readaloudkit
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 import kotlin.test.assertEquals
@@ -13,7 +14,7 @@ data class AudioCases(
     val waveform: List<WaveformCase>,
 ) {
     companion object {
-        val all: AudioCases by lazy { Cases.load("audio_tests.yaml", serializer()) }
+        val all: AudioCases by lazy { Cases.load("audio_tests.yaml", serializer<AudioCases>()) }
     }
 }
 

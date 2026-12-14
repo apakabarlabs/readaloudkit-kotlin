@@ -4,6 +4,7 @@ import fm.apakabar.readalign.EnglishSyllableWeighting
 import fm.apakabar.readalign.EvenWeighting
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
@@ -19,7 +20,7 @@ data class TimelineCases(
     val hold: List<HoldCase>,
 ) {
     companion object {
-        val all: TimelineCases by lazy { Cases.load("timeline_tests.yaml", serializer()) }
+        val all: TimelineCases by lazy { Cases.load("timeline_tests.yaml", serializer<TimelineCases>()) }
     }
 }
 

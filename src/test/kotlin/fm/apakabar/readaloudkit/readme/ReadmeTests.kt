@@ -29,7 +29,7 @@ class ReadmeTests {
         lines: List<String>,
         transcript: String,
     ): Boolean {
-        val work = Json.decodeFromString(Work.serializer(), SONNETS)
+        val work = Json.decodeFromString<Work>(SONNETS)
         val tokenizer = WordTokenizer(interiorMarks = work.interiorMarks)
         val elisions = Elisions(fullForms = work.elisions)
         val tracker =
@@ -45,7 +45,7 @@ class ReadmeTests {
     }
 
     private fun completedReading(): Boolean {
-        val work = Json.decodeFromString(Work.serializer(), SONNETS)
+        val work = Json.decodeFromString<Work>(SONNETS)
         val tokenizer = WordTokenizer(interiorMarks = work.interiorMarks)
         val elisions = Elisions(fullForms = work.elisions)
         val tracker =

@@ -1,6 +1,7 @@
 package fm.apakabar.readaloudkit
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 import kotlin.test.assertEquals
@@ -12,7 +13,7 @@ data class ProgressCases(
     val stored: List<StoredCase>,
 ) {
     companion object {
-        val all: ProgressCases by lazy { Cases.load("progress_tests.yaml", serializer()) }
+        val all: ProgressCases by lazy { Cases.load("progress_tests.yaml", serializer<ProgressCases>()) }
     }
 }
 

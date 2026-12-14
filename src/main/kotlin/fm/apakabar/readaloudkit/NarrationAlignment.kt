@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.serializer
 import java.text.Normalizer
 
 /**
@@ -69,13 +70,13 @@ data class NarrationAlignment(
 
         /** Writes a word as JSON, and reads one only from JSON, strictly. */
         object Serializer : KSerializer<Word> {
-            override val descriptor: SerialDescriptor = Written.serializer().descriptor
+            override val descriptor: SerialDescriptor = serializer<Written>().descriptor
 
             override fun serialize(
                 encoder: Encoder,
                 value: Word,
             ) = encoder.encodeSerializableValue(
-                Written.serializer(),
+                serializer<Written>(),
                 Written(line = value.line, text = value.text, start = value.start, end = value.end),
             )
 
@@ -184,13 +185,13 @@ data class NarrationAlignment(
      * bounds, and reading past a field it does not know.
      */
     object Serializer : KSerializer<NarrationAlignment> {
-        override val descriptor: SerialDescriptor = Written.serializer().descriptor
+        override val descriptor: SerialDescriptor = serializer<Written>().descriptor
 
         override fun serialize(
             encoder: Encoder,
             value: NarrationAlignment,
         ) = encoder.encodeSerializableValue(
-            Written.serializer(),
+            serializer<Written>(),
             Written(piece = value.piece, duration = value.duration, words = value.words, recording = value.recording),
         )
 

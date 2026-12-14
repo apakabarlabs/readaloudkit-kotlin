@@ -1,6 +1,7 @@
 package fm.apakabar.readaloudkit
 
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.Test
 import kotlin.test.assertFailsWith
 
@@ -9,7 +10,7 @@ class CasesTests {
     fun `a key no runner reads fails the case file`() {
         val misspelt = """{name: "a typo", line: "rose", interior_mark: "-", interior_marks: "-", words: ["rose"]}"""
 
-        assertFailsWith<SerializationException> { Cases.decode(misspelt, WordsCase.serializer()) }
+        assertFailsWith<SerializationException> { Cases.decode(misspelt, serializer<WordsCase>()) }
     }
 
     @Test
@@ -20,6 +21,6 @@ class CasesTests {
              quirks: {"in sense": [{heard: "incense", before: "bring"}]}}
             """.trimIndent()
 
-        assertFailsWith<IllegalStateException> { Cases.decode(misspelt, TrackerCase.serializer()).tracker }
+        assertFailsWith<IllegalStateException> { Cases.decode(misspelt, serializer<TrackerCase>()).tracker }
     }
 }

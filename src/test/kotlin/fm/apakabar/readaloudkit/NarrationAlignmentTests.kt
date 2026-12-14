@@ -4,6 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
@@ -17,7 +18,7 @@ data class AlignmentCases(
     val timings: List<TimingsCase>,
 ) {
     companion object {
-        val all: AlignmentCases by lazy { Cases.load("alignment_tests.yaml", serializer()) }
+        val all: AlignmentCases by lazy { Cases.load("alignment_tests.yaml", serializer<AlignmentCases>()) }
     }
 }
 
