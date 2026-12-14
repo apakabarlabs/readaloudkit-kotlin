@@ -18,11 +18,12 @@ import kotlin.test.assertEquals
 
 class CaseCopyTests {
     private fun fetch(address: String): ByteArray {
-        val request =
+        val builder =
             HttpRequest
                 .newBuilder(URI.create(address))
                 .timeout(Duration.ofSeconds(TIMEOUT_SECONDS))
-                .build()
+        System.getenv("GITHUB_TOKEN")?.let { builder.header("Authorization", "Bearer $it") }
+        val request = builder.build()
         val answer = CLIENT.send(request, HttpResponse.BodyHandlers.ofByteArray())
         assertEquals(OK, answer.statusCode(), "$address answered ${answer.statusCode()}")
         return answer.body()

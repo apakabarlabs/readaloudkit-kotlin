@@ -93,6 +93,6 @@ class WordTokenizerTests {
     fun `a case that does not name its interior marks cannot be read`() {
         val unnamed = """{name: "no language", line: "beauty's rose", words: ["beauty's", "rose"]}"""
 
-        assertFailsWith<SerializationException> { Yaml.default.decodeFromString(WordsCase.serializer(), unnamed) }
+        assertFailsWith<SerializationException> { Yaml.decodeFromString(WordsCase.serializer(), unnamed) }
     }
 }

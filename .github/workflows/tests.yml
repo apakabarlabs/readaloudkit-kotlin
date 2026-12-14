@@ -27,4 +27,6 @@ jobs:
       - name: Install tools
         run: make install-tools
       - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: make build

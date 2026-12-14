@@ -1,7 +1,6 @@
 package fm.apakabar.readaloudkit
 
 import com.charleskorn.kaml.Yaml
-import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlMap
 import com.charleskorn.kaml.YamlNode
 import com.charleskorn.kaml.YamlScalar
@@ -56,7 +55,7 @@ object Cases {
         return decode(bytes(name).decodeToString(), serializer)
     }
 
-    private val strict = Yaml(configuration = YamlConfiguration(strictMode = true))
+    private val strict = Yaml { strictMode = true }
 
     fun <T> decode(
         text: String,
