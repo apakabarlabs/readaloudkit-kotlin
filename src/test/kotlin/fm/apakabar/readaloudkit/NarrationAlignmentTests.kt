@@ -191,9 +191,9 @@ class NarrationAlignmentTests {
                 words = listOf(NarrationAlignment.Word(line = 0, text = "From", start = 0.0, end = 0.3)),
                 recording = "narration-001.mp3",
             )
-        val json = Json.encodeToString(NarrationAlignment.serializer(), original)
+        val json = Json.encodeToString(serializer<NarrationAlignment>(), original)
 
-        assertEquals(original, Json.decodeFromString(NarrationAlignment.serializer(), json))
+        assertEquals(original, Json.decodeFromString(serializer<NarrationAlignment>(), json))
     }
 
     @Test
@@ -209,7 +209,7 @@ class NarrationAlignmentTests {
                 isLenient = true
                 coerceInputValues = true
             }
-        val serializer = NarrationAlignment.Word.serializer()
+        val serializer = serializer<NarrationAlignment.Word>()
 
         assertFailsWith<SerializationException> {
             lenient.decodeFromString(serializer, """{"line": 0, "start": 0, "end": 0.1}""")
@@ -235,7 +235,7 @@ class NarrationAlignmentTests {
 
         assertEquals(
             """{"piece":"1","duration":1.0,"words":[]}""",
-            Json.encodeToString(NarrationAlignment.serializer(), original),
+            Json.encodeToString(serializer<NarrationAlignment>(), original),
         )
     }
 }
