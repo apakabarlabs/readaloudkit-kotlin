@@ -4,6 +4,13 @@ ReadAloudKit for Kotlin checks a reading aloud of a printed text against that te
 which written words were said, where in the text the reader is, and when each word
 sounds in a recorded narration.
 
+## 0.7.0
+
+### Added
+
+- `RecognizerQuirks` accepts an optional `letterReplacements` table. It compares both
+  spellings using the supplied lowercase letters while preserving the original text.
+
 ## 0.6.0
 
 ### Added

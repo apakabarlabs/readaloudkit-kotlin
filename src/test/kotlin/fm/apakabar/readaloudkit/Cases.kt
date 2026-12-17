@@ -14,6 +14,7 @@ object Cases {
             "alignment_tests.yaml",
             "audio_tests.yaml",
             "layout_tests.yaml",
+            "letter_tests.yaml",
             "progress_tests.yaml",
             "quirks_tests.yaml",
             "served_alignment.json",

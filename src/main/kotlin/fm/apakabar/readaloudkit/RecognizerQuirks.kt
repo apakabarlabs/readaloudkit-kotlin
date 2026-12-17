@@ -15,6 +15,7 @@ import kotlinx.serialization.json.JsonObject
  */
 class RecognizerQuirks(
     allowances: Map<String, List<Allowance>>,
+    private val letterReplacements: Map<String, String> = emptyMap(),
 ) {
     /**
      * One permitted heard spelling, optionally limited by the preceding written word.
@@ -46,7 +47,10 @@ class RecognizerQuirks(
         }
 
     /** Whether this set permits no recognizer substitutions. */
-    val isEmpty: Boolean get() = variants.isEmpty()
+    val isEmpty: Boolean get() = variants.isEmpty() && letterReplacements.isEmpty()
+
+    private fun replacingLetters(word: String): String =
+        word.map { letterReplacements[it.toString()] ?: it.toString() }.joinToString("")
 
     /**
      * A published hearing table belongs to another recognizer build.
@@ -65,11 +69,14 @@ class RecognizerQuirks(
         forWritten: String,
         after: String? = null,
     ): Boolean {
-        if (variants.isEmpty()) return false
-        val allowed = variants[normalize(forWritten)].orEmpty()
+        if (isEmpty) return false
+        val printed = normalize(forWritten)
+        val allowed = variants[printed].orEmpty()
         val said = normalize(heard)
+        val equivalent =
+            letterReplacements.isNotEmpty() && printed != said && replacingLetters(printed) == replacingLetters(said)
         val company = after?.let(::normalize)
-        return allowed.any { it.heard == said && (it.after == null || it.after == company) }
+        return equivalent || allowed.any { it.heard == said && (it.after == null || it.after == company) }
     }
 
     companion object {
@@ -78,8 +85,11 @@ class RecognizerQuirks(
 
         /** Creates context-free quirks keyed by written spelling. */
         @JvmName("ofSpellings")
-        operator fun invoke(allowances: Map<String, List<String>>): RecognizerQuirks =
-            RecognizerQuirks(allowances.mapValues { (_, heard) -> heard.map { Allowance(it) } })
+        operator fun invoke(
+            allowances: Map<String, List<String>>,
+            letterReplacements: Map<String, String> = emptyMap(),
+        ): RecognizerQuirks =
+            RecognizerQuirks(allowances.mapValues { (_, heard) -> heard.map { Allowance(it) } }, letterReplacements)
 
         /**
          * Decodes the hearing table the server publishes for one recognizer build.

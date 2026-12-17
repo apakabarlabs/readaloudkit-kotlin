@@ -7,8 +7,10 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 
 @Serializable
 data class QuirksCases(
@@ -57,7 +59,24 @@ data class QuirksCase(
     }
 }
 
+@Serializable
+private data class LetterCases(
+    val replacements: Map<String, String>,
+    val queries: List<QuirkQuery>,
+)
+
 class RecognizerQuirksTests {
+    @Test
+    fun onlyConfiguredLettersAreInterchangeable() {
+        val cases = Cases.load("letter_tests.yaml", serializer<LetterCases>())
+        val quirks = RecognizerQuirks(emptyMap<String, List<String>>(), cases.replacements)
+        assertFalse(quirks.isEmpty)
+        for (query in cases.queries) {
+            assertEquals(query.allowed, quirks.allows(query.heard, query.written))
+            assertFalse(RecognizerQuirks.none.allows(query.heard, query.written))
+        }
+    }
+
     @TestFactory
     fun `allows what the table says`(): List<DynamicTest> =
         Cases.tests(QuirksCases.all, { it.name }) { case ->

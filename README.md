@@ -104,7 +104,7 @@ repositories {
 }
 
 dependencies {
-    implementation("fm.apakabar:readaloudkit-kotlin:0.6.0")
+    implementation("fm.apakabar:readaloudkit-kotlin:0.7.0")
 }
 ```
 
