@@ -58,11 +58,11 @@ object SpokenWords {
             )
         val faithful = mutableSetOf<Int>()
         for ((index, match) in matches.withIndex()) {
-            val said = match.heard.joinToString("") { heard[it] }
-            val written = match.expected.joinToString("") { expected[it] }
+            val said = match.heard.joinToString(" ") { heard[it] }
+            val written = match.expected.joinToString(" ") { expected[it] }
             val before = if (match.expected.first > 0) expected[match.expected.first - 1] else null
             if (SpokenLineTracker.isFaithful(said, to = written, elisions = elisions, numerals = numerals) ||
-                quirks.allows(said, forWritten = written, after = before)
+                quirks.allows(said.replace(" ", ""), forWritten = written.replace(" ", ""), after = before)
             ) {
                 faithful.add(index)
             }

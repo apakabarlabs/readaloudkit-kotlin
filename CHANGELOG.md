@@ -8,6 +8,9 @@ sounds in a recorded narration.
 
 ### Added
 
+- An optional `ReadingFallback` checks the words left between strict matches.
+  It preserves the first pass and only asks the caller about aligned words.
+
 - `RecognizerQuirks` accepts an optional `letterReplacements` table. It compares both
   spellings using the supplied lowercase letters while preserving the original text.
 

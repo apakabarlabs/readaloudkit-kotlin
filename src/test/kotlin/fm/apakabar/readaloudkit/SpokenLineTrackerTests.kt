@@ -6,6 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import kotlin.test.assertEquals
 
@@ -66,6 +67,27 @@ data class TrackerCase(
 }
 
 class SpokenLineTrackerTests {
+    @Test
+    fun fallbackRequiresAnAlignedWord() {
+        val fallback =
+            ReadingFallback(RecognizerQuirks.none, null) { index, written, heard ->
+                index == 1 && written == "Helena" && heard == "Elena"
+            }
+        val tracker =
+            SpokenLineTracker(
+                "Hola Helena",
+                RecognizerQuirks.none,
+                Elisions.none,
+                Cases.tokenizer(""),
+                null,
+                fallback,
+            )
+        assertEquals(true, tracker.progress("Hola Elena").isComplete)
+        assertEquals(false, tracker.progress("Hola").isComplete)
+        assertEquals(false, tracker.progress("Elena").isComplete)
+        assertEquals(false, tracker.progress("Hola Helen").isComplete)
+    }
+
     @TestFactory
     fun `checks the reading`(): List<DynamicTest> =
         Cases.tests(TrackerCases.all, { it.name }) { case ->

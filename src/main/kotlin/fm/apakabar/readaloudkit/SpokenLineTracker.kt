@@ -80,6 +80,7 @@ class SpokenLineTracker(
     val elisions: Elisions,
     val tokenizer: WordTokenizer,
     val numerals: Numerals?,
+    private val fallback: ReadingFallback? = null,
 ) {
     constructor(
         line: String,
@@ -87,7 +88,8 @@ class SpokenLineTracker(
         elisions: Elisions,
         tokenizer: WordTokenizer,
         numerals: Numerals?,
-    ) : this(listOf(line), quirks, elisions, tokenizer, numerals)
+        fallback: ReadingFallback? = null,
+    ) : this(listOf(line), quirks, elisions, tokenizer, numerals, fallback)
 
     /**
      * The result for every expected word in one attempt.
@@ -155,7 +157,14 @@ class SpokenLineTracker(
             val check = if (index in checked.faithful) WordCheck.CORRECT else WordCheck.CLOSE
             for (word in match.expected) checks[word] = check
         }
-        return Progress(checks)
+        val strict = Progress(checks)
+        return if (fallback == null ||
+            strict.isComplete
+        ) {
+            strict
+        } else {
+            fallback.progress(expected, said, elisions, checked)
+        }
     }
 
     /**
