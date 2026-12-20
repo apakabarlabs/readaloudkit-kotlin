@@ -7,6 +7,7 @@ plugins {
     kotlin("jvm")
     kotlin("plugin.serialization")
     `java-library`
+    signing
     id("com.vanniktech.maven.publish") version "0.37.0"
     id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
     id("dev.detekt") version "2.0.0-alpha.8"
@@ -21,7 +22,7 @@ version =
     ) { "CHANGELOG.md has no released version heading" }.groupValues[1]
 
 dependencies {
-    api("fm.apakabar:readalign-kotlin:0.25.0")
+    api("fm.apakabar:readalign-kotlin:0.28.0")
     api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     testImplementation("io.heapy.kotaml:kotaml:0.114.0")
@@ -69,9 +70,7 @@ mavenPublishing {
         ),
     )
     publishToMavenCentral(automaticRelease = true, validateDeployment = DeploymentValidation.PUBLISHED)
-    if (!providers.gradleProperty("unsignedLocalPublish").isPresent) {
-        signAllPublications()
-    }
+    signAllPublications()
     coordinates("fm.apakabar", "readaloudkit-kotlin", version.toString())
     pom {
         name.set("ReadAloudKit for Kotlin")
@@ -94,6 +93,29 @@ mavenPublishing {
             url.set("https://github.com/apakabarlabs/readaloudkit-kotlin")
             connection.set("scm:git:https://github.com/apakabarlabs/readaloudkit-kotlin.git")
             developerConnection.set("scm:git:ssh://git@github.com/apakabarlabs/readaloudkit-kotlin.git")
+        }
+    }
+}
+
+fun uploadsToMavenCentral() = gradle.taskGraph.allTasks.any { it.name.endsWith("ToMavenCentralRepository") }
+
+signing {
+    setRequired({ uploadsToMavenCentral() })
+}
+
+publishing {
+    repositories {
+        maven {
+            name = "Build"
+            url = uri(layout.buildDirectory.dir("repository"))
+        }
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/apakabarlabs/readaloudkit-kotlin")
+            credentials {
+                username = providers.environmentVariable("GITHUB_ACTOR").orNull
+                password = providers.environmentVariable("GITHUB_TOKEN").orNull
+            }
         }
     }
 }

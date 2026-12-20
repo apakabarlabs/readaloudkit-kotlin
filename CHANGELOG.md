@@ -20,6 +20,14 @@ sounds in a recorded narration.
 
 - `SpokenWords.check` keeps word boundaries when comparing multiword number readings.
 
+- ReadAlign 0.28.0 is now required, up from 0.25.0. It matches Polish numbers, a printed
+  `twelve-hour` heard as `12 hour`, and a Serbian reading of two numbers that speech
+  recognition joined with a hyphen, such as `9-8`.
+
+- Every version is now published to GitHub Packages, and Maven Central gets the latest one
+  once a month. To use 0.7.0 before it is on Maven Central, add the GitHub Packages
+  repositories of ReadAloudKit and ReadAlign as the README shows.
+
 ## 0.6.0
 
 ### Added

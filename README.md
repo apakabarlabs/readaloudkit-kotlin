@@ -95,18 +95,51 @@ read as an allowance with no `after`, allowed after any word.
 
 ## Install
 
-The library is published to Maven Central, and a test holds the version below to the
-latest one in the CHANGELOG:
+Every version is published to GitHub Packages. Maven Central gets the latest version once
+a month, so a new version may not be there yet. ReadAloudKit depends on readalign-kotlin,
+so the build needs the repositories of both. A test holds the version below to the latest
+one in the CHANGELOG.
+
+In `settings.gradle.kts`:
 
 ```kts
-repositories {
-    mavenCentral()
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        listOf("readaloudkit-kotlin", "readalign-kotlin").forEach { library ->
+            maven("https://maven.pkg.github.com/apakabarlabs/$library") {
+                name = library
+                credentials {
+                    username = providers.gradleProperty("gpr.user")
+                        .orElse(providers.environmentVariable("GITHUB_ACTOR")).orNull
+                    password = providers.gradleProperty("gpr.key")
+                        .orElse(providers.environmentVariable("GITHUB_TOKEN")).orNull
+                }
+                content { includeModule("fm.apakabar", library) }
+            }
+        }
+    }
 }
+```
 
+In the module's `build.gradle.kts`:
+
+```kts
 dependencies {
     implementation("fm.apakabar:readaloudkit-kotlin:0.7.0")
 }
 ```
+
+GitHub Packages asks for a token even for a public package:
+
+- On your machine, create a
+  [personal access token (classic)](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+  with the `read:packages` scope, and set `gpr.user` to your GitHub login and `gpr.key` to
+  the token in `~/.gradle/gradle.properties`.
+- In GitHub Actions, give the job `packages: read` and pass `${{ github.token }}` to the
+  Gradle step as `GITHUB_TOKEN`.
+
+A version that is on Maven Central needs only `mavenCentral()` and no token.
 
 It is built for Java 17 and runs there, Android included. It splits text into extended
 grapheme clusters with `java.text.BreakIterator` and needs no other library for it. On a
@@ -130,7 +163,9 @@ make build
 make -C ../readaloudkit-swift sync-yaml   # after the cases change there
 ```
 
-Releases are published by the [Release workflow](https://github.com/apakabarlabs/readaloudkit-kotlin/actions/workflows/release.yml).
+Every version is published to GitHub Packages by the [Release workflow](https://github.com/apakabarlabs/readaloudkit-kotlin/actions/workflows/release.yml).
+Once a month the [Maven Central workflow](https://github.com/apakabarlabs/readaloudkit-kotlin/actions/workflows/maven-central.yml)
+publishes a released version there, built from its tag.
 
 ## Lines of Code
 
