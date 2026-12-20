@@ -6,17 +6,17 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
-import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import kotlin.test.assertEquals
 
 @Serializable
 data class TrackerCases(
     val tests: List<TrackerCase>,
+    val fallbacks: List<FallbackCase>,
     val corrections: List<CorrectionCase>,
 ) {
     companion object {
-        private val file: TrackerCases by lazy { Cases.load("tracker_tests.yaml", serializer<TrackerCases>()) }
+        val file: TrackerCases by lazy { Cases.load("tracker_tests.yaml", serializer<TrackerCases>()) }
         val all: List<TrackerCase> get() = file.tests
         val corrections: List<CorrectionCase> get() = file.corrections
     }
@@ -66,27 +66,58 @@ data class TrackerCase(
             )
 }
 
+@Serializable
+data class FallbackCase(
+    val name: String,
+    val line: String,
+    val heard: String,
+    val quirks: Map<String, List<YamlNode>>? = null,
+    val gaps: List<Gap>,
+    val checks: List<WordCheck>,
+) {
+    @Serializable
+    data class Gap(
+        val printed: Int,
+        val spoken: Int,
+        val expected: List<String>,
+        val heard: List<String>,
+        val matches: List<List<Int>>,
+        val accept: List<Int>,
+    )
+}
+
 class SpokenLineTrackerTests {
-    @Test
-    fun fallbackRequiresAnAlignedWord() {
-        val fallback =
-            ReadingFallback(RecognizerQuirks.none, null) { index, written, heard ->
-                index == 1 && written == "Helena" && heard == "Elena"
-            }
-        val tracker =
-            SpokenLineTracker(
-                "Hola Helena",
-                RecognizerQuirks.none,
-                Elisions.none,
-                Cases.tokenizer(""),
-                null,
-                fallback,
-            )
-        assertEquals(true, tracker.progress("Hola Elena").isComplete)
-        assertEquals(false, tracker.progress("Hola").isComplete)
-        assertEquals(false, tracker.progress("Elena").isComplete)
-        assertEquals(false, tracker.progress("Hola Helen").isComplete)
-    }
+    @TestFactory
+    fun checksGaps(): List<DynamicTest> =
+        Cases.tests(TrackerCases.file.fallbacks, { it.name }) { case ->
+            val remaining = case.gaps.iterator()
+            val fallback =
+                ReadingFallback(Cases.quirks(case.quirks), null) { gap ->
+                    val wanted = remaining.next()
+                    assertEquals(
+                        wanted.expected.indices.associate { it + wanted.printed to wanted.expected[it] },
+                        gap.expected,
+                    )
+                    assertEquals(wanted.heard.indices.associate { it + wanted.spoken to wanted.heard[it] }, gap.heard)
+                    val matches =
+                        gap.matches.map {
+                            listOf(it.expected.first, it.expected.last + 1, it.heard.first, it.heard.last + 1)
+                        }
+                    assertEquals(wanted.matches, matches)
+                    wanted.accept.toSet()
+                }
+            val tracker =
+                SpokenLineTracker(
+                    case.line,
+                    RecognizerQuirks.none,
+                    Elisions.none,
+                    Cases.tokenizer(""),
+                    null,
+                    fallback,
+                )
+            assertEquals(case.checks, tracker.progress(case.heard).checks)
+            assertEquals(false, remaining.hasNext())
+        }
 
     @TestFactory
     fun `checks the reading`(): List<DynamicTest> =

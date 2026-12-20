@@ -44,14 +44,29 @@ object SpokenWords {
         quirks: RecognizerQuirks,
         elisions: Elisions,
         numerals: Numerals?,
+    ): Check = check(Printed(expected, null), heard, quirks, elisions, numerals)
+
+    internal class Printed(
+        val words: List<String>,
+        val previous: String?,
+    )
+
+    internal fun check(
+        printed: Printed,
+        heard: List<String>,
+        quirks: RecognizerQuirks,
+        elisions: Elisions,
+        numerals: Numerals?,
     ): Check {
+        val expected = printed.words
+        val previous = printed.previous
         val matches =
             TranscriptAligner.pair(
                 expected = expected,
                 heard = heard,
                 threshold = SpokenLineTracker.CLOSE_SIMILARITY_THRESHOLD,
                 equivalent = { written, said, preceding ->
-                    quirks.allows(said, forWritten = written, after = preceding) ||
+                    quirks.allows(said, forWritten = written, after = preceding ?: previous) ||
                         normalize(said) in elisions.fullForms(of = written)
                 },
                 numerals = numerals,
@@ -60,7 +75,7 @@ object SpokenWords {
         for ((index, match) in matches.withIndex()) {
             val said = match.heard.joinToString(" ") { heard[it] }
             val written = match.expected.joinToString(" ") { expected[it] }
-            val before = if (match.expected.first > 0) expected[match.expected.first - 1] else null
+            val before = if (match.expected.first > 0) expected[match.expected.first - 1] else previous
             if (SpokenLineTracker.isFaithful(said, to = written, elisions = elisions, numerals = numerals) ||
                 quirks.allows(said.replace(" ", ""), forWritten = written.replace(" ", ""), after = before)
             ) {

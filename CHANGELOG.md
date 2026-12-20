@@ -4,6 +4,32 @@ ReadAloudKit for Kotlin checks a reading aloud of a printed text against that te
 which written words were said, where in the text the reader is, and when each word
 sounds in a recorded narration.
 
+## 0.8.0
+
+### Changed
+
+- `ReadingFallback` now lets you check a whole gap between accepted words, even
+  when the recogniser split one word or joined several. A gap without speech
+  cannot earn credit.
+
+### Fixed
+
+- A spelling rule conditioned on the previous word now works at the start of
+  a gap, even when the first pass already accepted that previous word.
+
+### Upgrading
+
+- Replace the `accepts` predicate with an `accepted` callback. It receives a gap
+  with printed words (`expected`), spoken words (`heard`) and aligned pairs
+  (`matches`). Return a set of printed word indices instead of a Boolean.
+  All indices start at zero in the original lists and keep their values inside
+  the gap. The tracker ignores indices outside the gap.
+  To keep a one-to-one rule, iterate over `gap.matches` and compare the words
+  at each pair of indices. You can also credit words without an aligned pair.
+  For example, for “blue sea bird” heard as “blue seaburd”, the callback can
+  return indices 1 and 2 after checking the joined spelling.
+- If you do not use `ReadingFallback`, no changes are needed.
+
 ## 0.7.0
 
 ### Added

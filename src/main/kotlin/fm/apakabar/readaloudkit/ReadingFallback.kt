@@ -3,12 +3,19 @@ package fm.apakabar.readaloudkit
 import fm.apakabar.readalign.Numerals
 import fm.apakabar.readalign.WordMatch
 
-/** A second comparison using aligned printed and heard words, invoked only after a failed strict reading. */
+/** A second comparison over whole gaps, invoked only after a failed strict reading. */
 class ReadingFallback(
     private val quirks: RecognizerQuirks,
     private val numerals: Numerals?,
-    private val accepts: (Int, String, String) -> Boolean,
+    private val accepted: (Gap) -> Set<Int>,
 ) {
+    /** Words and matches use original indices. Only printed indices inside this gap can earn credit. */
+    class Gap internal constructor(
+        val expected: Map<Int, String>,
+        val heard: Map<Int, String>,
+        val matches: List<WordMatch>,
+    )
+
     internal fun progress(
         expected: List<String>,
         heard: List<String>,
@@ -17,16 +24,41 @@ class ReadingFallback(
     ): SpokenLineTracker.Progress {
         val second = first.refined(expected, heard, quirks, elisions, numerals)
         val checks = MutableList(expected.size) { WordCheck.WRONG }
+        var printed = 0
+        var spoken = 0
+        val pending = mutableListOf<WordMatch>()
+
+        fun review(
+            end: Int,
+            limit: Int,
+        ) {
+            if (printed >= end || spoken >= limit) return
+            val gap =
+                Gap(
+                    (printed until end).associateWith { expected[it] },
+                    (spoken until limit).associateWith { heard[it] },
+                    pending.toList(),
+                )
+            for (word in accepted(gap)) {
+                if (word in printed until end) checks[word] = WordCheck.CORRECT
+            }
+        }
+
         for ((index, match) in second.matches.withIndex()) {
             if (index in second.faithful) {
+                review(match.expected.first, match.heard.first)
+                pending.clear()
                 for (word in match.expected) checks[word] = WordCheck.CORRECT
-            } else if (match.expected.count() == match.heard.count()) {
-                for ((word, other) in match.expected.zip(match.heard)) {
-                    checks[word] =
-                        if (accepts(word, expected[word], heard[other])) WordCheck.CORRECT else WordCheck.CLOSE
+                printed = match.expected.last + 1
+                spoken = match.heard.last + 1
+            } else {
+                pending.add(match)
+                if (match.expected.count() == match.heard.count()) {
+                    for (word in match.expected) checks[word] = WordCheck.CLOSE
                 }
             }
         }
+        review(expected.size, heard.size)
         return SpokenLineTracker.Progress(checks)
     }
 }
@@ -51,7 +83,7 @@ fun SpokenWords.Check.refined(
         if (printed >= end || spoken >= limit) return
         val part =
             SpokenWords.check(
-                expected.subList(printed, end),
+                SpokenWords.Printed(expected.subList(printed, end), expected.getOrNull(printed - 1)),
                 heard.subList(spoken, limit),
                 quirks,
                 elisions,

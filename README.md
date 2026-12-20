@@ -71,6 +71,18 @@ different places, and nothing here promises otherwise.
 Every Kotlin example in this README is code the tests run, and a test fails when one is
 not.
 
+## Checking an incomplete reading
+
+Give `SpokenLineTracker` a `ReadingFallback` to retry only the gaps left
+after matching words. The tracker applies the extra spelling and number
+rules first. For each remaining gap with both printed and spoken words it
+calls `accepted` once. The callback sees maps keyed by original index of `expected`
+and `heard`, and the suggested `matches`. Return the set of printed indices
+to credit. All indices are positions in the original lists, starting at zero.
+For example, if the first word matches and the next two were spoken together,
+check the joined spelling before returning indices 1 and 2. A gap with no
+speech remains incorrect. This affects `progress` only.
+
 ## Cases
 
 What the library answers for a given input is written down once, in YAML under
@@ -126,7 +138,7 @@ In the module's `build.gradle.kts`:
 
 ```kts
 dependencies {
-    implementation("fm.apakabar:readaloudkit-kotlin:0.7.0")
+    implementation("fm.apakabar:readaloudkit-kotlin:0.8.0")
 }
 ```
 
