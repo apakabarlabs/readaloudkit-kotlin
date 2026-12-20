@@ -8,19 +8,22 @@ sounds in a recorded narration.
 
 ### Added
 
-- Pass a `ReadingFallback` to `SpokenLineTracker` to retry incomplete readings in
-  `progress`. The second pass keeps accepted pairs and realigns the gaps between
-  them. It leaves `corrected` unchanged. Call `SpokenWords.Check.refined` to use
-  this alignment directly.
+- `SpokenLineTracker` takes an optional `ReadingFallback`, a second, more lenient check.
+  It runs only when `progress` finds that some printed word was not said. Words already
+  counted as said stay so; the words between them are matched again, and your own function
+  decides whether a word heard differently counts. Without a `ReadingFallback` nothing
+  changes. `SpokenWords.Check.refined` does the same matching without a tracker.
 
-- `RecognizerQuirks` accepts an optional `letterReplacements` table. It compares both
-  spellings using the supplied lowercase letters while preserving the original text.
+- `RecognizerQuirks`, the spellings a recognizer may return for a printed word, takes an
+  optional `letterReplacements` map of lowercase letters to treat as the same. With
+  `mapOf("á" to "a")`, a printed `está` heard as `esta` counts as said.
 
 ### Changed
 
-- `SpokenWords.check` keeps word boundaries when comparing multiword number readings.
+- `SpokenWords.check` compares a number read in several words word by word, not as one
+  run of letters.
 
-- ReadAlign 0.28.0 is now required, up from 0.25.0. It matches Polish numbers, a printed
+- The ReadAlign dependency moves from 0.25.0 to 0.28.0 and comes with this library. It matches Polish numbers, a printed
   `twelve-hour` heard as `12 hour`, and a Serbian reading of two numbers that speech
   recognition joined with a hyphen, such as `9-8`.
 
