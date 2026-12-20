@@ -15,8 +15,10 @@ import kotlinx.serialization.json.JsonObject
  */
 class RecognizerQuirks(
     allowances: Map<String, List<Allowance>>,
-    private val letterReplacements: Map<String, String> = emptyMap(),
+    private val letterReplacements: Map<String, String>,
 ) {
+    constructor(allowances: Map<String, List<Allowance>>) : this(allowances, emptyMap())
+
     /**
      * One permitted heard spelling, optionally limited by the preceding written word.
      *
@@ -85,6 +87,7 @@ class RecognizerQuirks(
 
         /** Creates context-free quirks keyed by written spelling. */
         @JvmName("ofSpellings")
+        @JvmOverloads
         operator fun invoke(
             allowances: Map<String, List<String>>,
             letterReplacements: Map<String, String> = emptyMap(),

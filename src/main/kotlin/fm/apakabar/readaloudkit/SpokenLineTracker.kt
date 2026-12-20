@@ -80,8 +80,17 @@ class SpokenLineTracker(
     val elisions: Elisions,
     val tokenizer: WordTokenizer,
     val numerals: Numerals?,
-    private val fallback: ReadingFallback? = null,
+    private val fallback: ReadingFallback?,
 ) {
+    constructor(
+        lines: List<String>,
+        quirks: RecognizerQuirks,
+        elisions: Elisions,
+        tokenizer: WordTokenizer,
+        numerals: Numerals?,
+    ) : this(lines, quirks, elisions, tokenizer, numerals, null)
+
+    @JvmOverloads
     constructor(
         line: String,
         quirks: RecognizerQuirks,
