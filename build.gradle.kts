@@ -32,6 +32,9 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    if (!providers.gradleProperty("alignmentBenchmark").isPresent) {
+        exclude("**/AlignmentTimingTest.class")
+    }
 }
 
 kotlin {

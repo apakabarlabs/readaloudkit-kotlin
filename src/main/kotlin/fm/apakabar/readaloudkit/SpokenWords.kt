@@ -5,6 +5,25 @@ import fm.apakabar.readalign.TranscriptAligner
 import fm.apakabar.readalign.WordMatch
 import fm.apakabar.readalign.normalize
 
+private class AlignmentSpellings(
+    private val normalize: (String) -> String,
+) {
+    private val values = mutableMapOf<String, String>()
+
+    private var remainingChars = 8192
+
+    fun spelling(word: String): String {
+        values[word]?.let { return it }
+        val result = normalize(word)
+        val size = word.length + result.length
+        if (size <= remainingChars) {
+            remainingChars -= size
+            values[word] = result
+        }
+        return result
+    }
+}
+
 /** Decides whether recognized words faithfully represent the printed words. */
 object SpokenWords {
     /**
@@ -44,30 +63,36 @@ object SpokenWords {
         quirks: RecognizerQuirks,
         elisions: Elisions,
         numerals: Numerals?,
-    ): Check = check(Printed(expected, null), heard, quirks, elisions, numerals)
+    ): Check = check(Reading(expected, heard, null), quirks, elisions, numerals)
 
-    internal class Printed(
-        val words: List<String>,
+    internal class Reading(
+        val expected: List<String>,
+        val heard: List<String>,
         val previous: String?,
     )
 
     internal fun check(
-        printed: Printed,
-        heard: List<String>,
+        reading: Reading,
         quirks: RecognizerQuirks,
         elisions: Elisions,
         numerals: Numerals?,
+        normalizeWord: (String) -> String = ::normalize,
     ): Check {
-        val expected = printed.words
-        val previous = printed.previous
+        val expected = reading.expected
+        val heard = reading.heard
+        val previous = reading.previous
+        val spellings = AlignmentSpellings(normalizeWord)
         val matches =
             TranscriptAligner.pair(
                 expected = expected,
                 heard = heard,
                 threshold = SpokenLineTracker.CLOSE_SIMILARITY_THRESHOLD,
                 equivalent = { written, said, preceding ->
-                    quirks.allows(said, forWritten = written, after = preceding ?: previous) ||
-                        normalize(said) in elisions.fullForms(of = written)
+                    val printedWord = spellings.spelling(written)
+                    val heardWord = spellings.spelling(said)
+                    val before = (preceding ?: previous)?.let(spellings::spelling)
+                    quirks.allowsNormalized(heardWord, printedWord, before) ||
+                        elisions.allowsNormalized(heardWord, printedWord)
                 },
                 numerals = numerals,
             )

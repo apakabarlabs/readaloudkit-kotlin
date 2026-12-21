@@ -25,6 +25,11 @@ class Elisions(
     /** The normalized full forms the work gives for [of]; empty if it lists none. */
     fun fullForms(of: String): Set<String> = fullForms[normalize(of)].orEmpty()
 
+    internal fun allowsNormalized(
+        said: String,
+        printed: String,
+    ): Boolean = said in fullForms[printed].orEmpty()
+
     override fun equals(other: Any?): Boolean = other is Elisions && other.fullForms == fullForms
 
     override fun hashCode(): Int = fullForms.hashCode()

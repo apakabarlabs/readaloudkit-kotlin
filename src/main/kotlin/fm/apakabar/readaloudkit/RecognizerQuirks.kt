@@ -72,12 +72,17 @@ class RecognizerQuirks(
         after: String? = null,
     ): Boolean {
         if (isEmpty) return false
-        val printed = normalize(forWritten)
+        return allowsNormalized(normalize(heard), normalize(forWritten), after?.let(::normalize))
+    }
+
+    internal fun allowsNormalized(
+        said: String,
+        printed: String,
+        company: String?,
+    ): Boolean {
         val allowed = variants[printed].orEmpty()
-        val said = normalize(heard)
         val equivalent =
             letterReplacements.isNotEmpty() && printed != said && replacingLetters(printed) == replacingLetters(said)
-        val company = after?.let(::normalize)
         return equivalent || allowed.any { it.heard == said && (it.after == null || it.after == company) }
     }
 

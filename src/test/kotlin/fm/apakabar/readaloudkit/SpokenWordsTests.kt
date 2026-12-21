@@ -2,6 +2,7 @@ package fm.apakabar.readaloudkit
 
 import com.charleskorn.kaml.YamlNode
 import fm.apakabar.readalign.WordMatch
+import fm.apakabar.readalign.normalize
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
@@ -54,6 +55,25 @@ data class FaithfulCase(
 )
 
 class SpokenWordsTests {
+    @Test
+    fun normalizesOncePerAlignment() {
+        val calls = mutableListOf<String>()
+        repeat(2) {
+            val checked =
+                SpokenWords.check(
+                    SpokenWords.Reading(List(8) { "quay" }, List(8) { "key" }, null),
+                    RecognizerQuirks(mapOf("quay" to listOf("key"))),
+                    Elisions.none,
+                    null,
+                ) { word ->
+                    calls.add(word)
+                    normalize(word)
+                }
+            assertEquals(8, checked.pairs.size)
+        }
+        assertEquals(2, calls.count { it == "quayquay" })
+    }
+
     @TestFactory
     fun `accepts only faithful words`(): List<DynamicTest> =
         Cases.tests(SpokenWordsCases.all.tests, { it.name }) { case ->

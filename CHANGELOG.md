@@ -4,6 +4,14 @@ ReadAloudKit for Kotlin checks a reading aloud of a printed text against that te
 which written words were said, where in the text the reader is, and when each word
 sounds in a recorded narration.
 
+## 0.8.1
+
+### Changed
+
+- When matching speech to printed text, ReadAloudKit now reuses each normalized
+  spelling for the duration of one alignment. Matches and scores stay the same.
+  You can keep your existing code and hearing tables.
+
 ## 0.8.0
 
 ### Changed

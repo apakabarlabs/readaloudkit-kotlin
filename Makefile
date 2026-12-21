@@ -9,8 +9,25 @@ install-tools:
 comments:
 	commentcensor .
 
-test:
-	./gradlew test
+TEST_TOOLS_VERSION = v0.1.0
+TEST_LIMITER = build/$(TEST_TOOLS_VERSION)/time-limit
+
+$(TEST_LIMITER):
+	GOBIN="$(CURDIR)/$(@D)" go install github.com/botforge-pro/time-limit@$(TEST_TOOLS_VERSION)
+
+test: $(TEST_LIMITER)
+	'$(TEST_LIMITER)' 560 $(MAKE) test-run
+
+.PHONY: test-run benchmark benchmark-run
+test-run:
+	./gradlew --no-daemon test $(if $(TEST),--tests '$(TEST)' --rerun)
+
+benchmark: $(TEST_LIMITER)
+	'$(TEST_LIMITER)' 560 $(MAKE) benchmark-run
+
+benchmark-run:
+	./gradlew --no-daemon test -PalignmentBenchmark --tests AlignmentTimingTest --rerun
+	grep 'Median alignment time' build/test-results/test/*AlignmentTimingTest.xml
 
 test-build:
 	./gradlew compileTestKotlin

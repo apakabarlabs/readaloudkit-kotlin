@@ -83,8 +83,11 @@ fun SpokenWords.Check.refined(
         if (printed >= end || spoken >= limit) return
         val part =
             SpokenWords.check(
-                SpokenWords.Printed(expected.subList(printed, end), expected.getOrNull(printed - 1)),
-                heard.subList(spoken, limit),
+                SpokenWords.Reading(
+                    expected.subList(printed, end),
+                    heard.subList(spoken, limit),
+                    expected.getOrNull(printed - 1),
+                ),
                 quirks,
                 elisions,
                 numerals,
