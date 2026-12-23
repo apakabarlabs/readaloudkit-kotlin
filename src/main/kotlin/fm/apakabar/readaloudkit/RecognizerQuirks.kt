@@ -22,6 +22,8 @@ class RecognizerQuirks(
     /**
      * One permitted heard spelling, optionally limited by the preceding written word.
      *
+     * An empty [after] limits it to the start of a check, where no written word comes
+     * before: a take graded on its own begins there wherever it stands in the work.
      * Both spellings are normalized when the allowance is created.
      */
     class Allowance(
@@ -31,7 +33,7 @@ class RecognizerQuirks(
         /** Spelling returned by the recognizer. */
         val heard: String = normalize(heard)
 
-        /** Optional preceding written word required for this allowance. */
+        /** The preceding written word this allowance requires: `null` for any, empty for none. */
         val after: String? = after?.let(::normalize)
 
         override fun equals(other: Any?): Boolean = other is Allowance && other.heard == heard && other.after == after
@@ -65,7 +67,10 @@ class RecognizerQuirks(
         val published: String,
     ) : Exception("the hearing table was published for $published, not $requested")
 
-    /** Reports whether [heard] is an explicit allowance for [forWritten] after the written word [after]. */
+    /**
+     * Reports whether [heard] is an explicit allowance for [forWritten] after the written word [after],
+     * `null` when no written word comes before.
+     */
     fun allows(
         heard: String,
         forWritten: String,
@@ -83,7 +88,8 @@ class RecognizerQuirks(
         val allowed = variants[printed].orEmpty()
         val equivalent =
             letterReplacements.isNotEmpty() && printed != said && replacingLetters(printed) == replacingLetters(said)
-        return equivalent || allowed.any { it.heard == said && (it.after == null || it.after == company) }
+        val before = company.orEmpty()
+        return equivalent || allowed.any { it.heard == said && (it.after == null || it.after == before) }
     }
 
     companion object {
@@ -115,6 +121,10 @@ class RecognizerQuirks(
          * changes the meaning of a field read here, such as one that narrows an allowance,
          * and it never renames or drops a field. An allowance whose `after` is misspelt is
          * read as an allowance with no `after`, allowed after any word.
+         *
+         * An empty `after` holds only at the start of a check. A version that reads it as a
+         * word compares it with the word before and finds no match anywhere, so a table may
+         * serve it to versions that predate it: they lose the allowance, but never widen it.
          *
          * @throws NotUTF8 when [data] is text in another encoding.
          * @throws WrongBuild when the table was published for another build than [build].

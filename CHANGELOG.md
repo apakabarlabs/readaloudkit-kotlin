@@ -4,6 +4,21 @@ ReadAloudKit for Kotlin checks a reading aloud of a printed text against that te
 which written words were said, where in the text the reader is, and when each word
 sounds in a recorded narration.
 
+## 0.9.0
+
+### Added
+
+- An allowance in a hearing table can hold only at the start of a check: give it an
+  empty `after`. It accepts the first word of a take graded on its own, and not the
+  same word after any other written word. `allows` without `after` asks about that
+  start.
+
+### Upgrading
+
+- Hearing tables need no change. A table that scopes an allowance this way is safe
+  for older versions: they apply it nowhere, so a reading that needs it is refused
+  there, but no other reading is accepted.
+
 ## 0.8.1
 
 ### Changed

@@ -105,6 +105,12 @@ narrows an allowance, and it never renames or drops a field. The library cannot 
 break of that contract from an added field: an allowance whose `after` is misspelt is
 read as an allowance with no `after`, allowed after any word.
 
+An empty `after` limits an allowance to the start of a check, where no written word
+comes before: the first word of a take graded on its own, wherever the take stands in
+the work. A version older than 0.9 reads it as a word, compares it with the word before
+and never finds it, so it loses the allowance rather than widening it to every
+occurrence of the word.
+
 ## Install
 
 Every version is published to GitHub Packages. Maven Central gets the latest version once
@@ -138,7 +144,7 @@ In the module's `build.gradle.kts`:
 
 ```kts
 dependencies {
-    implementation("fm.apakabar:readaloudkit-kotlin:0.8.1")
+    implementation("fm.apakabar:readaloudkit-kotlin:0.9.0")
 }
 ```
 
