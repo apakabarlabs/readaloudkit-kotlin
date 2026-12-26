@@ -144,7 +144,7 @@ In the module's `build.gradle.kts`:
 
 ```kts
 dependencies {
-    implementation("fm.apakabar:readaloudkit-kotlin:0.9.0")
+    implementation("fm.apakabar:readaloudkit-kotlin:0.10.0")
 }
 ```
 

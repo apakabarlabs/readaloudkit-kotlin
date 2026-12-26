@@ -4,6 +4,18 @@ ReadAloudKit for Kotlin checks a reading aloud of a printed text against that te
 which written words were said, where in the text the reader is, and when each word
 sounds in a recorded narration.
 
+## 0.10.0
+
+### Fixed
+
+- A hearing table may vouch for a spelling with a figure that stands for two written
+  words, such as `fall4` for "fall for": both words are now accepted. This needs
+  ReadAlign 0.33.0, which this version requires.
+
+### Upgrading
+
+- No code changes. Hearing tables need no change.
+
 ## 0.9.0
 
 ### Added
